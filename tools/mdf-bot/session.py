@@ -255,6 +255,33 @@ COMMIT;
         assert sorted((r for r in before[table] if r["character_id"] == a), key=str) == sorted((r for r in after[table] if r["character_id"] == a), key=str)
 
 
+def shield_fixture():
+    assert (EVIDENCE / "profession-fixture.json").is_file()
+    backup_info = json.loads((EVIDENCE / "backup.json").read_text(encoding="utf-8"))
+    assert hashlib.sha256(Path(backup_info["file"]).read_bytes()).hexdigest() == backup_info["sha256"]
+    enrollment = json.loads((EVIDENCE / "enrollment.json").read_text(encoding="utf-8"))
+    sql = (HERE / "fixtures/BC_SWORD_SHIELD.sql").read_text(encoding="utf-8")
+    assert set(enrollment) == set(NAMES)
+    assert enrollment[NAMES[0]]["characterId"] not in sql
+    assert all(enrollment[name]["characterId"] in sql for name in NAMES[1:])
+    catalog = json.loads((ROOT / "server-project/src/main/resources/content/pilot.json").read_text(encoding="utf-8"))["equipment"]
+    assert next(w for w in catalog["weapons"] if w["id"] == "sword_shield")["profession"] == "WARRIOR"
+    assert "shield" in catalog["weaponSlots"]["sword_shield"]["offhands"] and 15 in catalog["levels"]
+    before = bot_snapshot()
+    write_json(EVIDENCE / "before-shield-fixture.json", before)
+    pg("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-f", "-"], sql)
+    after = bot_snapshot()
+    write_json(EVIDENCE / "after-shield-fixture.json", after)
+    actor = enrollment[NAMES[0]]["characterId"]
+    for table in before:
+        original, actual = before[table], after[table]
+        if table == "character_equipment":
+            original = [row for row in original if row["character_id"] == actor]
+            actual = [row for row in actual if row["character_id"] == actor]
+        assert sorted(original, key=str) == sorted(actual, key=str), "Only B/C equipment may change"
+    write_json(EVIDENCE / "shield-fixture.json", {"completed": now(), "scope": NAMES[1:], "method": "catalog Lv15 sword_shield + shield; no stat/profile/quest/profession changes"})
+
+
 def run(mode):
     assert (EVIDENCE / "backup.json").is_file(), "Back up before the first bot connection"
     if mode != "enroll":
@@ -263,7 +290,7 @@ def run(mode):
     assert env.get("DALMARU_DB_PASSWORD"), "Missing credential; stop"
     env.update(DALMARU_DB_NAME=DATABASE, DALMARU_DB_HOST="localhost", DALMARU_DB_PORT="15432")
     server = client = None
-    result = {"started": now(), "mode": mode, "database": DATABASE}
+    result = {"started": now(), "mode": mode, "database": DATABASE, "server_jar_sha256": hashlib.sha256((SERVER / "mods/dalmaru-0.1.0.jar").read_bytes()).hexdigest()}
     try:
         with (EVIDENCE / f"server-{mode}.log").open("w", encoding="utf-8") as log:
             server = subprocess.Popen(["java", "-Xmx2G", "-jar", "fabric-server-launch.jar", "nogui"], cwd=SERVER, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -299,7 +326,7 @@ def run(mode):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("phase", choices=["backup", "enroll", "fixture", "profession-fixture", "fix-offhand", "play", "solo", "duo", "controls", "profession", "mailbox"])
+    parser.add_argument("phase", choices=["backup", "enroll", "fixture", "profession-fixture", "fix-offhand", "shield-fixture", "play", "solo", "duo", "controls", "votes", "profession", "mailbox"])
     args = parser.parse_args()
     EVIDENCE.mkdir(exist_ok=True)
     if args.phase != "mailbox":
@@ -316,6 +343,8 @@ def main():
             profession_fixture()
         elif args.phase == "fix-offhand":
             fix_offhand()
+        elif args.phase == "shield-fixture":
+            shield_fixture()
         else:
             run(args.phase)
     print(f"{args.phase}: finished (P4 only)")

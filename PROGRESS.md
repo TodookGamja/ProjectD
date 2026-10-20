@@ -711,3 +711,8 @@
 - oscar/mdf-bot: tools/mdf-bot 전용 protocol34 MCP 봇·정상 입력 시나리오·P4 DB 백업/fixture/잠금/종료 구현. 제품 코드 변경 없음.
 - PARTIAL: 1/2/3인 입장·재접속·이탈·부활, 2인 철문수장 HP19440/자세1105 확인. 1인 부활 후 정지·F6 마을 초대 거절·상태 문구 손상 보고. 완주 실패, 화로/완주 우편/수련 미검증.
 - tools/mdf-bot/PLAYTEST_RESULT.md(공유본 hive/research/MDF_P4_BOT_PLAYTEST.md), 화면 전용15분 체크리스트, 승인 fixture SQL·선별 증거 포함. Pam 리뷰 요청 예정, push 없음.
+
+## mdf-bot 수정본 재시험 (2026-10-20, Oscar)
+- god 승인 5194c59를 새 detached .worktrees/p4fix-build에서 build -x test 성공, 25569 JAR만 교체. 서버 제품 코드 손수정 없음.
+- 솔로 부활 후 다음 무리·철문수장 진행 PASS. 검·방패 정상 Lv15 B/C fixture/감사 추가. 보행 collision 플래그 undefined 오류를 봇에서 교정.
+- PARTIAL 유지: 솔로/2인 완주 실패, 3인 투표는 첫 무리 전체 실패로 정족수 경로 미도달. 화로/우편/수련 미검증. 수정 전후 증거와 정상 회복·전투 한계를 보고서에 분리. god 경유 Pam 리뷰 요청.

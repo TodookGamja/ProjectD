@@ -1,6 +1,12 @@
 import unittest
 import uuid
 import json
+import tempfile
+import copy
+import hashlib
+from pathlib import Path
+from unittest.mock import patch
+import session
 from session import fixture_sql, profession_fixture_sql, ROOT, NAMES
 
 
@@ -34,6 +40,24 @@ class FixtureSafety(unittest.TestCase):
         self.assertIn("pilot.weapon.two_handed_sword.15", sql)
         self.assertNotIn("INSERT INTO dalmaru.run", sql)
         self.assertNotIn("INSERT INTO dalmaru.character_professions", sql)
+
+    def test_shield_audit_rejects_profile_or_A_changes(self):
+        names = dict(zip(NAMES, ["4734da4f-75e8-492d-96e2-2fca02f5da1e", "496385aa-5998-4e96-af2d-6d817805a9ac", "d3ea745b-fa3c-4618-841b-6f01ec67197f"]))
+        before = {"character_profiles": [{"character_id": names[NAMES[0]], "level": 15}], "character_equipment": [{"character_id": value, "item_id": "old"} for value in names.values()]}
+        after = copy.deepcopy(before)
+        after["character_equipment"][1]["item_id"] = "shield"
+        with tempfile.TemporaryDirectory() as folder:
+            evidence = Path(folder)
+            backup = evidence / "backup.dump"; backup.write_bytes(b"test-backup")
+            (evidence / "backup.json").write_text(json.dumps({"file": str(backup), "sha256": hashlib.sha256(backup.read_bytes()).hexdigest()}), encoding="utf-8")
+            (evidence / "profession-fixture.json").write_text("{}", encoding="utf-8")
+            (evidence / "enrollment.json").write_text(json.dumps({name: {"characterId": value} for name, value in names.items()}), encoding="utf-8")
+            with patch.object(session, "EVIDENCE", evidence), patch.object(session, "pg"), patch.object(session, "bot_snapshot", side_effect=[before, after]):
+                session.shield_fixture()
+            after["character_profiles"][0]["level"] = 20
+            with patch.object(session, "EVIDENCE", evidence), patch.object(session, "pg"), patch.object(session, "bot_snapshot", side_effect=[before, after]):
+                with self.assertRaisesRegex(AssertionError, "Only B/C equipment"):
+                    session.shield_fixture()
 
 
 if __name__ == "__main__":

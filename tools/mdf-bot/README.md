@@ -84,3 +84,11 @@ requestId가 맞는 응답만 인정합니다. 수락(accepted) 접수증은 수
 ## 이번 결과
 
 **PARTIAL**: 1/2/3인 입장·재접속·이탈·자연 사망/클릭 부활·2인 철문수장 최대 체력/자세를 확인했습니다. 완주는 실패했고 화로·최종 보스·완주 우편은 미검증입니다. [PLAYTEST_RESULT.md](PLAYTEST_RESULT.md)와 [verification.json](verification.json)을 확인하십시오.
+
+## 5194c59 재시험
+
+새 detached `.worktrees/p4fix-build`에서 빌드한 5194c59 JAR로 재시험했습니다. 솔로 부활 후 다음 무리·철문수장 진행은 PASS이고, 완주·화로·우편은 여전히 미검증/실패입니다. 검·방패 전환은 기존 승인 Lv15 정상 장비 범위에서 B/C만 적용했으며 SQL/불변 비교를 보존했습니다.
+
+초기 준비를 반복하지 마십시오. 이미 준비한 이 폴더에서의 재시험은 `python session.py solo`, `duo`, `votes`입니다. `shield-fixture`는 초기 B/C 양손검 fixture를 검·방패로 한 번만 전환하는 단계이며 적용 후 재실행을 거절합니다. 전환의 프로필/A 불변 감사와 보행 입력 boolean 검사도 포함했습니다.
+
+검사: Node15/Python4 PASS, 시나리오 문법 PASS. 최신 플레이 전체 결과는 FAIL입니다. `verification.json`의 `post_fix`와 보고서의 수정 전/후를 구분해 읽으십시오. 게임 화면 확인은 [HUMAN_15MIN.md](HUMAN_15MIN.md)를 사용합니다.

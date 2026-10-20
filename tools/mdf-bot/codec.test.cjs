@@ -102,3 +102,12 @@ test('combat tick uses real Vec3 raycast direction and catches callback errors',
   bot.fight(); await new Promise(resolve => setTimeout(resolve, 150)); bot.stop();
   assert.equal(hits, 1); assert(!bot.state.error);
 });
+test('walking sends boolean controls when collision flags are absent', async () => {
+  const { Vec3 } = require('./dependencies.cjs')('vec3');
+  const bot = new DalmaruBot('P4BotB_1020');
+  bot.bot = { entity: { position: new Vec3(0, 64, 0), height: 1.8 }, health: 40,
+    clearControlStates() {}, lookAt: async () => {},
+    setControlState(key, value) { assert.equal(typeof value, 'boolean'); if (key === 'forward') this.entity.position.x = 2; } };
+  await bot.move(2, 0, 1000);
+  assert.equal(bot.state.arrived.x, 2);
+});

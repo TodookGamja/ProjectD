@@ -1861,39 +1861,1304 @@
   },
   "sha256": {
     "packets-2026-10-20T01-03-26-918Z-27996.jsonl": "eb57581ad9d4e86d3337e208a071a13bab7ce0789e84853c5ed615ef0058fc24",
-    "results-enroll.json": "d56cf4510fa99c48e4c5a0e2b12ffc9de86ad544d43aec4ba715cb1eff9ebad0",
-    "results-profession.json": "a836ebc076d19ba57f794a5c0e3095e0594447661882c131575df8251ff68870",
-    "results-controls.json": "e1e77e5d3adb743c305aced9f161c0fa433ceef254dfd71b20a4f0bb2cce25ab",
-    "results-solo.json": "973563cfe76781be494321956f91d9ee927e73ae3cd61d9e63baae60eb049bc7",
-    "results-duo.json": "0f20bcc6eb743a8500239808e2fd0552ceccdc0576b860038bea2a90f107adcc",
-    "server-solo.log": "5cce457f588c9c5ceb81115baaebe3d41b585749c29e0a848d6fd40466ee2453",
-    "server-duo.log": "c9d601652aee9c1ac0496b866272ebfa6f6b6cb1e3ee57e42d851985b1a0c88d",
+    "pre-fix/results-enroll.json": "d56cf4510fa99c48e4c5a0e2b12ffc9de86ad544d43aec4ba715cb1eff9ebad0",
+    "pre-fix/results-profession.json": "a836ebc076d19ba57f794a5c0e3095e0594447661882c131575df8251ff68870",
+    "pre-fix/results-controls.json": "e1e77e5d3adb743c305aced9f161c0fa433ceef254dfd71b20a4f0bb2cce25ab",
+    "pre-fix/results-solo.json": "973563cfe76781be494321956f91d9ee927e73ae3cd61d9e63baae60eb049bc7",
+    "pre-fix/results-duo.json": "0f20bcc6eb743a8500239808e2fd0552ceccdc0576b860038bea2a90f107adcc",
+    "pre-fix/server-solo.log": "5cce457f588c9c5ceb81115baaebe3d41b585749c29e0a848d6fd40466ee2453",
+    "pre-fix/server-duo.log": "c9d601652aee9c1ac0496b866272ebfa6f6b6cb1e3ee57e42d851985b1a0c88d",
     "backup.json": "8569d86a8940a85a0346113070487a5bf684f5e07669a4988496a915cb5846e6",
     "before-profession-fixture.json": "0565473bbf5a026977af510cc03662f0fd6a899578832adf8b54f55f88f4589b",
     "after-profession-fixture.json": "48bc3193781968cfea210761a9ba909ea2af9ab232e1cc9210e6ac7a4978945f",
     "before-twohand-fix.json": "31132197164818772202d6dcd317c7e46dda34d52a389209931f07a6fb1c225d",
     "after-twohand-fix.json": "474b6d46dcfa259a262fb3ea2e5782de6702965cf37a23524a7d2bb0d8ab1f3a",
-    "packets-2026-10-20T00-58-21-623Z-17392.jsonl": "b6296011154a1356f76eb903f097dc0a7c02522562e2468d4f613d1248a6ae35"
+    "packets-2026-10-20T00-58-21-623Z-17392.jsonl": "b6296011154a1356f76eb903f097dc0a7c02522562e2468d4f613d1248a6ae35",
+    "packets-2026-10-20T01-16-48-004Z-22284.jsonl": "a2f85c7ceb4d2a21de5bf842a5e5af53207e2ff28c4af09f0f19021f7fea258e",
+    "post-fix-twohand/results-solo.json": "509a5788d5ff82b0f0bbac4a7e5bb4f0ffd1eed0f69e77ae6ba7621e016951a3",
+    "post-fix-twohand/processes-solo.json": "fde12ad82a725b0ef807d9914aceb24cea3813d547cc062e0cd0bbf1e4369c0a",
+    "post-fix-twohand/server-solo.log": "83ca162b0071877d0ece527043a2a844efe4c5e690e65e8b8275919c04df9e81",
+    "shield-attempt1/results-solo.json": "bbb37e22511025055dc8cd9664921430be89cc8efa604d2fe930654e5fdd5167",
+    "shield-attempt1/processes-solo.json": "313a71bf3658bc015dcd56d956e6a9c09db99fef62475f3b8318b96985e7c689",
+    "shield-attempt1/server-solo.log": "dad30084eeb86e5e8282d99728b3c536ac24393a57916079ecc568cfaa797f50",
+    "packets-2026-10-20T01-21-38-228Z-32364.jsonl": "2737cba78e5a7095f053aa7176888815cc3d4dd32de02dc328996570d5adba4e",
+    "results-solo.json": "6e8f2c2e1b3315f97f816cb3e067e440eb39ad8824dcc349894354b1beb5dc30",
+    "processes-solo.json": "1bc955a2f5b1f05a55c89d97576d5a8eef168fe5cc1fec5bffbbd46f96a85c84",
+    "server-solo.log": "e1f00a5c675b9719ee1ad789a24f2ceca02b504f5fef6071fdd34be1e634f400",
+    "packets-2026-10-20T01-24-57-103Z-33248.jsonl": "e11cd229e2cf5e576052ee44c32468c53244bb900a1f35c393216a4b51e5b75d",
+    "results-duo.json": "c6dc69d5eecd1c2cb5fba8d46bf2b1b97cff6058b929a92ebb6f1cdc01b81b60",
+    "processes-duo.json": "96700c03591a6d4ca8894e2e56426561aab535852ffbd7c765bf6102bdd7a576",
+    "server-duo.log": "4c56207690b792e522ab752f2af57ffb948c70a6704e41e204914a44fd6b27b8",
+    "packets-2026-10-20T01-26-37-820Z-30384.jsonl": "98358bdd72a9a8197d2f85422e55e320182d2155cb1b43aca8f60fc560fee413",
+    "results-votes.json": "69c301df6f52805b7342300d0be14d7b19a2f9b47d38de438ab51a2138da1984",
+    "processes-votes.json": "7f545346098c46b88590a6afa43b9c83cf2d0a3913598997230af7d46d264e7c",
+    "server-votes.log": "46a7cae0435bd1cd708e584f52f27a89e6d1f959139cf6aefff61d19536bb10a",
+    "server-build.json": "41b70c1073f31d7ccff1e2d3d651c249760bddb99b6e9d8866e45357502a16fb",
+    "before-shield-fixture.json": "deefbb9e68165c3e3b5385d70290579bd24e90f260b34d46bf931d60463688a8",
+    "after-shield-fixture.json": "5a3e0b35f15fe486ee43ff9ee38195e6c1d075ec6eedd46312ac76f3589845ae",
+    "shield-fixture.json": "a4cf717cf80366fffaf973909ecc92acab06908d3097aeaa1a44ec9a7c5e3c49"
   },
   "offline_tests": {
-    "checked": "2026-10-20T01:08Z",
     "node": {
-      "passed": 14,
+      "passed": 15,
       "failed": 0
     },
     "python": {
-      "passed": 3,
+      "passed": 4,
       "failed": 0
     },
     "commands": [
       "node --test --test-reporter=spec tools/mdf-bot/codec.test.cjs tools/mdf-bot/mcp.test.cjs",
       "python -m unittest discover -s tools/mdf-bot -p test_session.py"
-    ]
+    ],
+    "scenario_syntax": "node --check PASS"
   },
   "cleanup": {
-    "checked": "2026-10-20T01:10:56.8948285Z",
+    "checked": "2026-10-20T01:30:10.4365442Z",
     "live_bot_path_processes": 0,
-    "port_25569_listeners": 0,
-    "other_agents_lock": "Toby: left untouched"
+    "port_25569_listeners": 0
+  },
+  "server_build": {
+    "source_commit": "5194c59",
+    "source": "C:\\Users\\gusdl\\OneDrive\\Desktop\\Dalmaru\\.worktrees\\p4fix-build\\server-project\\build\\libs\\dalmaru-0.1.0.jar",
+    "target": "C:\\Users\\gusdl\\OneDrive\\Desktop\\Dalmaru\\.worktrees\\p4-playtest\\server\\mods\\dalmaru-0.1.0.jar",
+    "sha256": "d311e0bfafd9038d1431556b4a03c03c93e225d2d3d9026e3744ae29500e8fc9",
+    "previous_sha256": "fab1831059dd5e6300b8595b4db29987e6ce94c9e44231817c0f1309dc98ddae",
+    "changed_at": "2026-10-20T01:16:37.427153+00:00",
+    "command": "gradlew.bat build -x test --no-daemon",
+    "build": "PASS; product tests skipped (Toby/Pam already passed per god)"
+  },
+  "post_fix": {
+    "twohand_solo": {
+      "started": "2026-10-20T01:16:47.856Z",
+      "checks": [
+        {
+          "name": "P4BotB_1020 Hello34",
+          "result": "PASS",
+          "evidence": {
+            "protocol": 34
+          }
+        },
+        {
+          "name": "P4BotB_1020 native warrior/skills/loadout",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459008011",
+            "characterId": "496385aa-5998-4e96-af2d-6d817805a9ac",
+            "revision": "5",
+            "slots": [
+              "skill.warrior.sweep",
+              "skill.warrior.rising_strike",
+              "",
+              "",
+              ""
+            ],
+            "editable": true,
+            "status": ""
+          }
+        },
+        {
+          "name": "1-player READY",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459008012",
+            "accepted": true,
+            "runId": "3fb13233-59ef-41a5-9e2f-f7c4b550d41d",
+            "partySize": 1,
+            "scalingTier": 1,
+            "state": "READY",
+            "status": "전원이 준비 완료를 누르면 공략을 시작합니다."
+          }
+        },
+        {
+          "name": "1-player ACTIVE",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459008012",
+            "accepted": true,
+            "runId": "38e8f2b0-59f5-4a3b-9604-d3737f6faddb",
+            "partySize": 1,
+            "scalingTier": 1,
+            "state": "ACTIVE",
+            "status": "???? ??? ??????."
+          }
+        },
+        {
+          "name": "Natural combat death observed",
+          "result": "PASS",
+          "evidence": {
+            "dead": true,
+            "remaining": 5,
+            "clickTicks": 98,
+            "autoTicks": 298,
+            "failed": false
+          }
+        },
+        {
+          "name": "Boss HP/posture scaling",
+          "result": "PASS",
+          "evidence": {
+            "maximum": 10800,
+            "posture": "650.0",
+            "size": 1,
+            "raw": "10800.0/10800.0/650.0/650.0/NORMAL/0"
+          }
+        }
+      ],
+      "error": "P4BotB_1020: returned from run before completion",
+      "finished": "2026-10-20T01:18:38.845Z",
+      "outcome": "FAIL",
+      "processes": {
+        "started": "2026-10-20T01:16:39.549367+00:00",
+        "mode": "solo",
+        "database": "oscar_p4_playtest",
+        "server_pid": 31748,
+        "client_pid": 14884,
+        "ended": "2026-10-20T01:18:39.563957+00:00",
+        "server_exit": 0,
+        "client_exit": 1
+      },
+      "packet_file": "packets-2026-10-20T01-16-48-004Z-22284.jsonl",
+      "deaths_by_bot": {
+        "P4BotB_1020": 6
+      },
+      "entry_position": {
+        "x": 1040528.5,
+        "y": 101,
+        "z": 186512.5,
+        "health": 1.4224967956542969
+      },
+      "events": [
+        {
+          "seq": 53,
+          "time": "2026-10-20T01:16:57.560Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1040528.6676262118,
+            "y": 101,
+            "z": 186513.57471947678,
+            "health": 0
+          }
+        },
+        {
+          "seq": 66,
+          "time": "2026-10-20T01:17:03.291Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 5,
+            "clickTicks": 0,
+            "autoTicks": 198,
+            "failed": false
+          }
+        },
+        {
+          "seq": 167,
+          "time": "2026-10-20T01:17:17.710Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1040529.0186173072,
+            "y": 101,
+            "z": 186512.6348042081,
+            "health": 0
+          }
+        },
+        {
+          "seq": 180,
+          "time": "2026-10-20T01:17:24.009Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 4,
+            "clickTicks": 0,
+            "autoTicks": 181,
+            "failed": false
+          }
+        },
+        {
+          "seq": 274,
+          "time": "2026-10-20T01:17:38.061Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1040529.5306322869,
+            "y": 101,
+            "z": 186521.4676772705,
+            "health": 0
+          }
+        },
+        {
+          "seq": 287,
+          "time": "2026-10-20T01:17:43.694Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 3,
+            "clickTicks": 0,
+            "autoTicks": 188,
+            "failed": false
+          }
+        },
+        {
+          "seq": 477,
+          "time": "2026-10-20T01:18:00.164Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1040530.51290186,
+            "y": 101,
+            "z": 186524.5,
+            "health": 0
+          }
+        },
+        {
+          "seq": 617,
+          "time": "2026-10-20T01:18:06.453Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 2,
+            "clickTicks": 0,
+            "autoTicks": 190,
+            "failed": false
+          }
+        },
+        {
+          "seq": 932,
+          "time": "2026-10-20T01:18:18.515Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1040522.6223438414,
+            "y": 101,
+            "z": 186524.5,
+            "health": 0
+          }
+        },
+        {
+          "seq": 1058,
+          "time": "2026-10-20T01:18:24.140Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 1,
+            "clickTicks": 0,
+            "autoTicks": 197,
+            "failed": false
+          }
+        },
+        {
+          "seq": 1418,
+          "time": "2026-10-20T01:18:38.115Z",
+          "bot": "P4BotB_1020",
+          "type": "run_revive_state",
+          "data": {
+            "dead": true,
+            "remaining": 0,
+            "clickTicks": 0,
+            "autoTicks": 0,
+            "failed": true
+          }
+        },
+        {
+          "seq": 1422,
+          "time": "2026-10-20T01:18:38.161Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1040533.5043611015,
+            "y": 101,
+            "z": 186519.55409734618,
+            "health": 0
+          }
+        }
+      ],
+      "boss_transitions": [
+        {
+          "seq": 375,
+          "time": "2026-10-20T01:17:56.164Z",
+          "bot": "P4BotB_1020",
+          "type": "p4_brazier_hud",
+          "data": {
+            "revision": "1",
+            "lit": 0,
+            "total": 0,
+            "remaining": 0,
+            "result": "",
+            "neglect": "IDLE",
+            "neglectTicks": 0,
+            "bosses": "10800.0/10800.0/650.0/650.0/NORMAL/0"
+          }
+        }
+      ],
+      "last_boss": {
+        "seq": 1423,
+        "time": "2026-10-20T01:18:38.162Z",
+        "bot": "P4BotB_1020",
+        "type": "p4_brazier_hud",
+        "data": {
+          "revision": "1",
+          "lit": 0,
+          "total": 0,
+          "remaining": 0,
+          "result": "",
+          "neglect": "IDLE",
+          "neglectTicks": 0,
+          "bosses": "9714.003295898438/10800.0/146.0/650.0/NORMAL/0"
+        }
+      },
+      "failure_chats": [
+        {
+          "seq": 1424,
+          "time": "2026-10-20T01:18:38.276Z",
+          "bot": "P4BotB_1020",
+          "type": "chat",
+          "data": {
+            "message": "부활 횟수를 모두 사용해 폐봉수대 공략에 실패했습니다."
+          }
+        }
+      ]
+    },
+    "shield_start_error": {
+      "started": "2026-10-20T01:20:42.660Z",
+      "checks": [
+        {
+          "name": "P4BotB_1020 Hello34",
+          "result": "PASS",
+          "evidence": {
+            "protocol": 34
+          }
+        }
+      ],
+      "error": "invalid state: undefined",
+      "finished": "2026-10-20T01:20:44.698Z",
+      "outcome": "FAIL",
+      "processes": {
+        "started": "2026-10-20T01:20:34.306422+00:00",
+        "mode": "solo",
+        "database": "oscar_p4_playtest",
+        "server_jar_sha256": "d311e0bfafd9038d1431556b4a03c03c93e225d2d3d9026e3744ae29500e8fc9",
+        "server_pid": 29144,
+        "client_pid": 2684,
+        "ended": "2026-10-20T01:20:45.447919+00:00",
+        "server_exit": 0,
+        "client_exit": 1
+      }
+    },
+    "shield_solo": {
+      "started": "2026-10-20T01:21:38.052Z",
+      "checks": [
+        {
+          "name": "P4BotB_1020 Hello34",
+          "result": "PASS",
+          "evidence": {
+            "protocol": 34
+          }
+        },
+        {
+          "name": "P4BotB_1020 native warrior/skills/loadout",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459298235",
+            "characterId": "496385aa-5998-4e96-af2d-6d817805a9ac",
+            "revision": "6",
+            "slots": [
+              "skill.warrior.sweep",
+              "skill.warrior.rising_strike",
+              "",
+              "",
+              ""
+            ],
+            "editable": true,
+            "status": ""
+          }
+        },
+        {
+          "name": "1-player READY",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459298236",
+            "accepted": true,
+            "runId": "46e4f32f-5fbc-423f-8862-9796c4846cc1",
+            "partySize": 1,
+            "scalingTier": 1,
+            "state": "READY",
+            "status": "전원이 준비 완료를 누르면 공략을 시작합니다."
+          }
+        },
+        {
+          "name": "1-player ACTIVE",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459298236",
+            "accepted": true,
+            "runId": "a9401886-1255-4979-9c8a-1a22c444deb0",
+            "partySize": 1,
+            "scalingTier": 1,
+            "state": "ACTIVE",
+            "status": "???? ??? ??????."
+          }
+        },
+        {
+          "name": "Natural combat death observed",
+          "result": "PASS",
+          "evidence": {
+            "dead": true,
+            "remaining": 5,
+            "clickTicks": 100,
+            "autoTicks": 300,
+            "failed": false
+          }
+        },
+        {
+          "name": "Boss HP/posture scaling",
+          "result": "PASS",
+          "evidence": {
+            "maximum": 10800,
+            "posture": "650.0",
+            "size": 1,
+            "raw": "10800.0/10800.0/650.0/650.0/NORMAL/0"
+          }
+        }
+      ],
+      "error": "P4BotB_1020: returned from run before completion",
+      "finished": "2026-10-20T01:24:22.957Z",
+      "outcome": "FAIL",
+      "processes": {
+        "started": "2026-10-20T01:21:29.674234+00:00",
+        "mode": "solo",
+        "database": "oscar_p4_playtest",
+        "server_jar_sha256": "d311e0bfafd9038d1431556b4a03c03c93e225d2d3d9026e3744ae29500e8fc9",
+        "server_pid": 29476,
+        "client_pid": 28936,
+        "ended": "2026-10-20T01:24:24.043743+00:00",
+        "server_exit": 0,
+        "client_exit": 1
+      },
+      "packet_file": "packets-2026-10-20T01-21-38-228Z-32364.jsonl",
+      "deaths_by_bot": {
+        "P4BotB_1020": 6
+      },
+      "entry_position": {
+        "x": 185744.5,
+        "y": 101,
+        "z": 1169424.5,
+        "health": 22.33333396911621
+      },
+      "events": [
+        {
+          "seq": 166,
+          "time": "2026-10-20T01:22:17.002Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 185747.5,
+            "y": 101,
+            "z": 1169429.5077852327,
+            "health": 0
+          }
+        },
+        {
+          "seq": 179,
+          "time": "2026-10-20T01:22:23.326Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 5,
+            "clickTicks": 0,
+            "autoTicks": 184,
+            "failed": false
+          }
+        },
+        {
+          "seq": 300,
+          "time": "2026-10-20T01:22:42.558Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 185750.9868179681,
+            "y": 101,
+            "z": 1169437.4967482137,
+            "health": 0
+          }
+        },
+        {
+          "seq": 313,
+          "time": "2026-10-20T01:22:48.056Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 4,
+            "clickTicks": 0,
+            "autoTicks": 195,
+            "failed": false
+          }
+        },
+        {
+          "seq": 408,
+          "time": "2026-10-20T01:23:00.901Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 185752.69655605673,
+            "y": 101,
+            "z": 1169436.0625617765,
+            "health": 0
+          }
+        },
+        {
+          "seq": 421,
+          "time": "2026-10-20T01:23:07.758Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 3,
+            "clickTicks": 0,
+            "autoTicks": 182,
+            "failed": false
+          }
+        },
+        {
+          "seq": 726,
+          "time": "2026-10-20T01:23:27.811Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 185750.4979099892,
+            "y": 101,
+            "z": 1169444.6999890793,
+            "health": 0
+          }
+        },
+        {
+          "seq": 851,
+          "time": "2026-10-20T01:23:33.468Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 2,
+            "clickTicks": 0,
+            "autoTicks": 200,
+            "failed": false
+          }
+        },
+        {
+          "seq": 1274,
+          "time": "2026-10-20T01:23:49.510Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 185747.38802197445,
+            "y": 101,
+            "z": 1169447.773390498,
+            "health": 0
+          }
+        },
+        {
+          "seq": 1401,
+          "time": "2026-10-20T01:23:55.175Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 1,
+            "clickTicks": 0,
+            "autoTicks": 194,
+            "failed": false
+          }
+        },
+        {
+          "seq": 2085,
+          "time": "2026-10-20T01:24:22.154Z",
+          "bot": "P4BotB_1020",
+          "type": "run_revive_state",
+          "data": {
+            "dead": true,
+            "remaining": 0,
+            "clickTicks": 0,
+            "autoTicks": 0,
+            "failed": true
+          }
+        },
+        {
+          "seq": 2088,
+          "time": "2026-10-20T01:24:22.198Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 185743.69570676095,
+            "y": 101,
+            "z": 1169444.1223813018,
+            "health": 0
+          }
+        }
+      ],
+      "boss_transitions": [
+        {
+          "seq": 500,
+          "time": "2026-10-20T01:23:18.806Z",
+          "bot": "P4BotB_1020",
+          "type": "p4_brazier_hud",
+          "data": {
+            "revision": "1",
+            "lit": 0,
+            "total": 0,
+            "remaining": 0,
+            "result": "",
+            "neglect": "IDLE",
+            "neglectTicks": 0,
+            "bosses": "10800.0/10800.0/650.0/650.0/NORMAL/0"
+          }
+        },
+        {
+          "seq": 699,
+          "time": "2026-10-20T01:23:26.854Z",
+          "bot": "P4BotB_1020",
+          "type": "p4_brazier_hud",
+          "data": {
+            "revision": "2",
+            "lit": 0,
+            "total": 0,
+            "remaining": 0,
+            "result": "",
+            "neglect": "IDLE",
+            "neglectTicks": 0,
+            "bosses": "10568.0029296875/10800.0/0.0/650.0/COLLAPSED/80"
+          }
+        },
+        {
+          "seq": 941,
+          "time": "2026-10-20T01:23:36.548Z",
+          "bot": "P4BotB_1020",
+          "type": "p4_brazier_hud",
+          "data": {
+            "revision": "3",
+            "lit": 0,
+            "total": 0,
+            "remaining": 0,
+            "result": "",
+            "neglect": "IDLE",
+            "neglectTicks": 0,
+            "bosses": "10391.002197265625/10800.0/650.0/650.0/IMMUNE/300"
+          }
+        },
+        {
+          "seq": 1461,
+          "time": "2026-10-20T01:23:57.265Z",
+          "bot": "P4BotB_1020",
+          "type": "p4_brazier_hud",
+          "data": {
+            "revision": "4",
+            "lit": 0,
+            "total": 0,
+            "remaining": 0,
+            "result": "",
+            "neglect": "IDLE",
+            "neglectTicks": 0,
+            "bosses": "9976.002807617188/10800.0/650.0/650.0/NORMAL/0"
+          }
+        },
+        {
+          "seq": 1645,
+          "time": "2026-10-20T01:24:04.359Z",
+          "bot": "P4BotB_1020",
+          "type": "p4_brazier_hud",
+          "data": {
+            "revision": "5",
+            "lit": 0,
+            "total": 0,
+            "remaining": 0,
+            "result": "",
+            "neglect": "IDLE",
+            "neglectTicks": 0,
+            "bosses": "9781.002197265625/10800.0/0.0/650.0/COLLAPSED/80"
+          }
+        },
+        {
+          "seq": 1746,
+          "time": "2026-10-20T01:24:08.356Z",
+          "bot": "P4BotB_1020",
+          "type": "p4_brazier_hud",
+          "data": {
+            "revision": "6",
+            "lit": 0,
+            "total": 0,
+            "remaining": 0,
+            "result": "",
+            "neglect": "IDLE",
+            "neglectTicks": 0,
+            "bosses": "9584.002685546875/10800.0/650.0/650.0/IMMUNE/300"
+          }
+        }
+      ],
+      "last_boss": {
+        "seq": 2089,
+        "time": "2026-10-20T01:24:22.199Z",
+        "bot": "P4BotB_1020",
+        "type": "p4_brazier_hud",
+        "data": {
+          "revision": "6",
+          "lit": 0,
+          "total": 0,
+          "remaining": 0,
+          "result": "",
+          "neglect": "IDLE",
+          "neglectTicks": 0,
+          "bosses": "9153.001098632812/10800.0/650.0/650.0/IMMUNE/24"
+        }
+      },
+      "failure_chats": [
+        {
+          "seq": 2090,
+          "time": "2026-10-20T01:24:22.427Z",
+          "bot": "P4BotB_1020",
+          "type": "chat",
+          "data": {
+            "message": "부활 횟수를 모두 사용해 폐봉수대 공략에 실패했습니다."
+          }
+        }
+      ]
+    },
+    "shield_duo": {
+      "started": "2026-10-20T01:24:56.960Z",
+      "checks": [
+        {
+          "name": "P4BotB_1020 Hello34",
+          "result": "PASS",
+          "evidence": {
+            "protocol": 34
+          }
+        },
+        {
+          "name": "P4BotB_1020 native warrior/skills/loadout",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459497111",
+            "characterId": "496385aa-5998-4e96-af2d-6d817805a9ac",
+            "revision": "7",
+            "slots": [
+              "skill.warrior.sweep",
+              "skill.warrior.rising_strike",
+              "",
+              "",
+              ""
+            ],
+            "editable": true,
+            "status": ""
+          }
+        },
+        {
+          "name": "P4BotC_1020 Hello34",
+          "result": "PASS",
+          "evidence": {
+            "protocol": 34
+          }
+        },
+        {
+          "name": "P4BotC_1020 native warrior/skills/loadout",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459497111",
+            "characterId": "d3ea745b-fa3c-4618-841b-6f01ec67197f",
+            "revision": "2",
+            "slots": [
+              "skill.warrior.sweep",
+              "skill.warrior.rising_strike",
+              "",
+              "",
+              ""
+            ],
+            "editable": true,
+            "status": ""
+          }
+        },
+        {
+          "name": "2-player READY",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459497112",
+            "accepted": true,
+            "runId": "ae26157b-1936-4cc1-b3aa-71e07fa4f510",
+            "partySize": 2,
+            "scalingTier": 2,
+            "state": "READY",
+            "status": "전원이 준비 완료를 누르면 공략을 시작합니다."
+          }
+        },
+        {
+          "name": "2-player ACTIVE",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459497112",
+            "accepted": true,
+            "runId": "124f98cb-6f2a-4e88-9fb0-e77208949f00",
+            "partySize": 2,
+            "scalingTier": 2,
+            "state": "ACTIVE",
+            "status": "???? ??? ??????."
+          }
+        },
+        {
+          "name": "Natural combat death observed",
+          "result": "PASS",
+          "evidence": {
+            "dead": true,
+            "remaining": 5,
+            "clickTicks": 88,
+            "autoTicks": 288,
+            "failed": false
+          }
+        }
+      ],
+      "error": "P4BotC_1020: returned from run before completion",
+      "finished": "2026-10-20T01:25:47.609Z",
+      "outcome": "FAIL",
+      "processes": {
+        "started": "2026-10-20T01:24:48.707187+00:00",
+        "mode": "duo",
+        "database": "oscar_p4_playtest",
+        "server_jar_sha256": "d311e0bfafd9038d1431556b4a03c03c93e225d2d3d9026e3744ae29500e8fc9",
+        "server_pid": 33752,
+        "client_pid": 5524,
+        "ended": "2026-10-20T01:25:48.980101+00:00",
+        "server_exit": 0,
+        "client_exit": 1
+      },
+      "packet_file": "packets-2026-10-20T01-24-57-103Z-33248.jsonl",
+      "deaths_by_bot": {
+        "P4BotB_1020": 2,
+        "P4BotC_1020": 1
+      },
+      "entry_position": {
+        "x": 737168.5,
+        "y": 101,
+        "z": 475152.5,
+        "health": 16.758331298828125
+      },
+      "events": [
+        {
+          "seq": 5,
+          "time": "2026-10-20T01:24:58.291Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 28.764499561307463,
+            "y": 62.42233936454638,
+            "z": -27.5992897776339,
+            "health": 0
+          }
+        },
+        {
+          "seq": 185,
+          "time": "2026-10-20T01:25:42.802Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 737167.9085831973,
+            "y": 101,
+            "z": 475156.5388004937,
+            "health": 0
+          }
+        },
+        {
+          "seq": 161,
+          "time": "2026-10-20T01:25:47.149Z",
+          "bot": "P4BotC_1020",
+          "type": "run_revive_state",
+          "data": {
+            "dead": true,
+            "remaining": 5,
+            "clickTicks": 0,
+            "autoTicks": 0,
+            "failed": true
+          }
+        },
+        {
+          "seq": 165,
+          "time": "2026-10-20T01:25:47.505Z",
+          "bot": "P4BotC_1020",
+          "type": "death",
+          "data": {
+            "x": 0.5,
+            "y": 62.723617009563995,
+            "z": 0.5,
+            "health": 0
+          }
+        }
+      ],
+      "boss_transitions": [],
+      "last_boss": null,
+      "failure_chats": [
+        {
+          "seq": 162,
+          "time": "2026-10-20T01:25:47.429Z",
+          "bot": "P4BotC_1020",
+          "type": "chat",
+          "data": {
+            "message": "부활 횟수를 모두 사용해 폐봉수대 공략에 실패했습니다."
+          }
+        }
+      ]
+    },
+    "votes": {
+      "started": "2026-10-20T01:26:37.680Z",
+      "checks": [
+        {
+          "name": "P4BotA_1020 Hello34",
+          "result": "PASS",
+          "evidence": {
+            "protocol": 34
+          }
+        },
+        {
+          "name": "P4BotA_1020 warrior skills",
+          "result": "BLOCKED",
+          "evidence": "Profession village/trial/story gates are not part of the approved Lv15 fixture"
+        },
+        {
+          "name": "P4BotB_1020 Hello34",
+          "result": "PASS",
+          "evidence": {
+            "protocol": 34
+          }
+        },
+        {
+          "name": "P4BotC_1020 Hello34",
+          "result": "PASS",
+          "evidence": {
+            "protocol": 34
+          }
+        },
+        {
+          "name": "F6 waiting-party invite/accept",
+          "result": "FAIL",
+          "evidence": {
+            "f6Invite": {
+              "requestId": "1792459597825",
+              "status": "REJECT",
+              "rosterRevision": 0,
+              "stageRevision": 0,
+              "reason": "거절: 파티 명단은 아직 열리지 않았습니다."
+            },
+            "f6Accept": {
+              "requestId": "1792459597829",
+              "status": "REJECT",
+              "rosterRevision": 0,
+              "stageRevision": 0,
+              "reason": "거절: 파티 명단은 아직 열리지 않았습니다."
+            }
+          }
+        },
+        {
+          "name": "P4BotB_1020 waiting-party commands",
+          "result": "PASS",
+          "evidence": {
+            "invite": {
+              "message": "파티 초대를 보냈습니다."
+            },
+            "accept": {
+              "message": "파티에 참가했습니다."
+            }
+          }
+        },
+        {
+          "name": "P4BotC_1020 waiting-party commands",
+          "result": "PASS",
+          "evidence": {
+            "invite": {
+              "message": "파티 초대를 보냈습니다."
+            },
+            "accept": {
+              "message": "파티에 참가했습니다."
+            }
+          }
+        },
+        {
+          "name": "F6 READY roster 3",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459597826",
+            "accepted": true,
+            "runId": "67786a37-29ca-450b-90b9-8baa86d3027d",
+            "partySize": 3,
+            "scalingTier": 4,
+            "state": "READY",
+            "status": "전원이 준비 완료를 누르면 공략을 시작합니다."
+          }
+        },
+        {
+          "name": "Run entry",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459597826",
+            "accepted": true,
+            "runId": "75889c6a-6bb7-4866-a46c-b3edd69ad186",
+            "partySize": 3,
+            "scalingTier": 4,
+            "state": "ACTIVE",
+            "status": "???? ??? ??????."
+          }
+        },
+        {
+          "name": "Reconnect under 180s",
+          "result": "PASS",
+          "evidence": {
+            "x": 1131152.5,
+            "y": 101,
+            "z": 19856.5,
+            "health": 19.583332061767578
+          }
+        },
+        {
+          "name": "Reconnect game mode",
+          "result": "PASS",
+          "evidence": {
+            "gameMode": "survival"
+          }
+        },
+        {
+          "name": "Run party roster",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459597827",
+            "status": "ROSTER",
+            "rosterRevision": 0,
+            "stageRevision": 0,
+            "reason": "임시 명단 3명 · 준비"
+          }
+        },
+        {
+          "name": "Entry-phase kick rejection",
+          "result": "PASS",
+          "evidence": {
+            "requestId": "1792459597828",
+            "status": "REJECT",
+            "rosterRevision": 0,
+            "stageRevision": 0,
+            "reason": "거절: 진행 중인 공략에서만 투표할 수 있습니다."
+          }
+        }
+      ],
+      "error": "P4BotB_1020: revival exhausted before vote phase",
+      "finished": "2026-10-20T01:28:52.080Z",
+      "outcome": "FAIL",
+      "processes": {
+        "started": "2026-10-20T01:26:29.463895+00:00",
+        "mode": "votes",
+        "database": "oscar_p4_playtest",
+        "server_jar_sha256": "d311e0bfafd9038d1431556b4a03c03c93e225d2d3d9026e3744ae29500e8fc9",
+        "server_pid": 30444,
+        "client_pid": 31340,
+        "ended": "2026-10-20T01:28:53.432094+00:00",
+        "server_exit": 0,
+        "client_exit": 1
+      },
+      "packet_file": "packets-2026-10-20T01-26-37-820Z-30384.jsonl",
+      "deaths_by_bot": {
+        "P4BotB_1020": 5,
+        "P4BotC_1020": 3,
+        "P4BotA_1020": 1
+      },
+      "entry_position": null,
+      "events": [
+        {
+          "seq": 5,
+          "time": "2026-10-20T01:27:01.186Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 737167.9125032487,
+            "y": 101,
+            "z": 475156.5639771416,
+            "health": 0
+          }
+        },
+        {
+          "seq": 5,
+          "time": "2026-10-20T01:27:25.275Z",
+          "bot": "P4BotC_1020",
+          "type": "death",
+          "data": {
+            "x": 0.5,
+            "y": 62.723617009563995,
+            "z": 0.5,
+            "health": 0
+          }
+        },
+        {
+          "seq": 212,
+          "time": "2026-10-20T01:28:02.772Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1131153.1982221822,
+            "y": 101,
+            "z": 19857.496136690763,
+            "health": 0
+          }
+        },
+        {
+          "seq": 235,
+          "time": "2026-10-20T01:28:08.898Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 5,
+            "clickTicks": 0,
+            "autoTicks": 189,
+            "failed": false
+          }
+        },
+        {
+          "seq": 326,
+          "time": "2026-10-20T01:28:19.558Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1131153.1982221822,
+            "y": 101,
+            "z": 19857.496136690763,
+            "health": 0
+          }
+        },
+        {
+          "seq": 261,
+          "time": "2026-10-20T01:28:25.158Z",
+          "bot": "P4BotC_1020",
+          "type": "death",
+          "data": {
+            "x": 1131152.5,
+            "y": 101,
+            "z": 19856.5,
+            "health": 0
+          }
+        },
+        {
+          "seq": 350,
+          "time": "2026-10-20T01:28:25.499Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 4,
+            "clickTicks": 0,
+            "autoTicks": 185,
+            "failed": false
+          }
+        },
+        {
+          "seq": 274,
+          "time": "2026-10-20T01:28:30.365Z",
+          "bot": "P4BotC_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 5,
+            "clickTicks": 0,
+            "autoTicks": 197,
+            "failed": false
+          }
+        },
+        {
+          "seq": 432,
+          "time": "2026-10-20T01:28:34.768Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1131153.1982221822,
+            "y": 101,
+            "z": 19857.496136690763,
+            "health": 0
+          }
+        },
+        {
+          "seq": 455,
+          "time": "2026-10-20T01:28:40.711Z",
+          "bot": "P4BotB_1020",
+          "type": "revive_requested",
+          "data": {
+            "dead": true,
+            "remaining": 3,
+            "clickTicks": 0,
+            "autoTicks": 189,
+            "failed": false
+          }
+        },
+        {
+          "seq": 385,
+          "time": "2026-10-20T01:28:45.967Z",
+          "bot": "P4BotC_1020",
+          "type": "death",
+          "data": {
+            "x": 1131151.6067217411,
+            "y": 101,
+            "z": 19856.65582993988,
+            "health": 0
+          }
+        },
+        {
+          "seq": 303,
+          "time": "2026-10-20T01:28:51.012Z",
+          "bot": "P4BotA_1020",
+          "type": "death",
+          "data": {
+            "x": 1131152.5,
+            "y": 101,
+            "z": 19856.5,
+            "health": 0
+          }
+        },
+        {
+          "seq": 549,
+          "time": "2026-10-20T01:28:51.508Z",
+          "bot": "P4BotB_1020",
+          "type": "run_revive_state",
+          "data": {
+            "dead": true,
+            "remaining": 2,
+            "clickTicks": 0,
+            "autoTicks": 0,
+            "failed": true
+          }
+        },
+        {
+          "seq": 552,
+          "time": "2026-10-20T01:28:51.556Z",
+          "bot": "P4BotB_1020",
+          "type": "death",
+          "data": {
+            "x": 1131153.1982221822,
+            "y": 101,
+            "z": 19857.496136690763,
+            "health": 0
+          }
+        }
+      ],
+      "boss_transitions": [],
+      "last_boss": null,
+      "failure_chats": [
+        {
+          "seq": 553,
+          "time": "2026-10-20T01:28:51.695Z",
+          "bot": "P4BotB_1020",
+          "type": "chat",
+          "data": {
+            "message": "부활 횟수를 모두 사용해 폐봉수대 공략에 실패했습니다."
+          }
+        }
+      ]
+    }
   }
 }

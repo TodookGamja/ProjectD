@@ -7,7 +7,7 @@ const dependencies = require('./dependencies.cjs');
 const { BOT_NAMES, sleep } = require('./bot.cjs');
 const { Client } = dependencies('@modelcontextprotocol/sdk/client/index.js');
 const { StdioClientTransport } = dependencies('@modelcontextprotocol/sdk/client/stdio.js');
-const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'profession'].includes(mode));
+const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession'].includes(mode));
 const evidence = path.join(__dirname, 'evidence'); fs.mkdirSync(evidence, { recursive: true });
 const results = { started: new Date().toISOString(), mode, checks: [] };
 const client = new Client({ name: 'oscar-p4-playtest', version: '0.1.0' });
@@ -95,6 +95,7 @@ async function main() {
   const kickTarget = (await observe(d)).state.request_context?.characterId ?? target;
   const deniedKick = await action(a, 'p4', 'kick_vote', { characterId: kickTarget });
   check('Entry-phase kick rejection', deniedKick.status === 'REJECT', deniedKick);
+  if (mode === 'votes') { await votes([a, b, d]); return; }
   const leaving = await action(d, 'p4', 'leave');
   check('Voluntary exit requested', leaving.status === 'EXITING', leaving);
   assert.equal(leaving.status, 'EXITING', leaving.reason);
@@ -132,6 +133,42 @@ async function solo(names) {
   check(`${names.length}-player ACTIVE`, entered.accepted, entered);
   const state = await observe(name); results.instanceEntry = state; results.entryPartySize = names.length;
   await combatLoop(names, state.position);
+}
+async function votes(names) {
+  const [target, opener, voter] = names;
+  for (const name of [opener, voter]) await action(name, 'fight');
+  const deadline = Date.now() + 5 * 60 * 1000;
+  let roster;
+  while (Date.now() < deadline) {
+    for (const name of names) {
+      const state = (await observe(name)).state.run_revive_state;
+      assert(!state?.failed, `${name}: server disabled revival before vote phase`);
+      if (state?.dead && state.clickTicks === 0) {
+        await action(name, 'revive'); await sleep(500);
+        if (name !== target) await action(name, 'fight');
+      }
+    }
+    roster = await action(opener, 'p4', 'party_menu');
+    if (roster.status === 'ROSTER' && roster.reason.endsWith('진행')) break;
+    await sleep(1000);
+  }
+  assert(roster?.reason.endsWith('진행'), 'First mob wave did not activate the party roster');
+  for (const name of [opener, voter]) await action(name, 'stop');
+  const characterId = (await observe(target)).state.request_context.characterId;
+  const opened = await action(opener, 'p4', 'kick_vote', { characterId });
+  check('Three-player kick vote opened', opened.status === 'OPEN', opened);
+  assert.equal(opened.status, 'OPEN', opened.reason);
+  const after = (await observe(target)).seq;
+  const removed = await action(voter, 'p4', 'kick_yes');
+  check('Two-of-two kick confirmation', removed.status === 'REMOVED', removed);
+  assert.equal(removed.status, 'REMOVED', removed.reason);
+  const returned = await until(target, 'chat', data => data.message.includes('추방되어 던전 밖으로'), after);
+  check('Kicked bot returned outside', true, returned);
+  for (const name of [voter, opener]) {
+    const seq = (await observe(name)).seq;
+    const leaving = await action(name, 'p4', 'leave'); assert.equal(leaving.status, 'EXITING');
+    await until(name, 'chat', data => data.message.includes('파티를 나가 던전 밖으로'), seq);
+  }
 }
 async function profession() {
   const name = BOT_NAMES[0]; await action(name, 'connect'); await action(name, 'town');
@@ -190,6 +227,7 @@ async function combatLoop(names, origin) {
       if (o.events.some(e => e.type === 'chat' && /공략에 실패|공략.*실패/.test(e.data.message)) || Math.hypot(o.position.x - origin.x, o.position.z - origin.z) > 128) throw new Error(`${name}: returned from run before completion`);
       const revive = o.state.run_revive_state;
       if (revive?.failed) {
+        assert.equal(revive.remaining, 0, `${name}: server failed the run while revival budget remained`);
         if (!exhausted.has(name)) { check(`${name} revive budget exhausted`, true, revive); exhausted.add(name); await action(name, 'spectate'); }
         if (exhausted.size === names.length) throw new Error('All fighting bots exhausted revives; no forced recovery');
         continue;

@@ -10,10 +10,10 @@ Hello34를 구현한 전용 MCP(Model Context Protocol) 봇으로 실제 P4 서�
 - 대상: .worktrees/p4-playtest/server, 127.0.0.1:25569, localhost:15432/oscar_p4_playtest. MC26.1.2 / Fabric0.19.5 / Dalmaru protocol34.
 - Node24.18.0, mineflayer4.39.0, mineflayer-pathfinder2.4.5, MCP SDK1.32.1. 기존 검토된 integrations/minecraft-mcp 의존성을 재사용했습니다. 글로벌 MCP 설정은 변경하지 않았습니다.
 - scenario.cjs → 실제 MCP SDK stdio Client → mcp.cjs → Mineflayer → 서버 순서입니다. 화면을 렌더링하거나 F6 키를 누르는 대신 동일 서버 요청을 전송합니다. 일반 `/party invite`, `/party accept` 외 콘솔/GM 명령은 사용하지 않습니다.
-- 원본: tools/mdf-bot/evidence/ (Git 제외). 리뷰용 선별 원문·실행 결과·원본 SHA256: tools/mdf-bot/verification.json. 아래 파일명은 이 evidence 폴더 기준입니다.
+- 원본: tools/mdf-bot/evidence/ (Git 제외). 리뷰용 선별 원문·실행 결과·원본 SHA256: tools/mdf-bot/verification.json. 수정 전 결과·서버 로그는 evidence/pre-fix/에 보존했습니다. 패킷 파일은 고유 이름으로 evidence/에 남깁니다.
 - 세션·DB 작업은 hive/locks/p3_full_regression.lock을 원자 확보하고 자신의 token일 때만 해제했습니다. 비밀번호는 환경으로만 전달했고 조회·파일 저장·우회하지 않았습니다.
 
-## 가이드 7항목
+## 수정 전(a5aa5ff) 가이드 7항목
 
 부분 PASS는 해당 관찰만 뜻합니다. 미실행을 항목 전체 PASS로 합산하지 않습니다.
 
@@ -78,11 +78,49 @@ before/after-profession-fixture 및 before/after-twohand-fix의 profiles/quest_p
 
 - codec.cjs, bot.cjs, mcp.cjs, scenario.cjs, session.py, dependencies.cjs, package/lockfile, fixtures/, Node2개·Python1개 검사 파일을 제공합니다.
 - Hello34·생성/선택·전직/기술·파티·입장/READY·화로·공격/방어/회피·부활·투표/이탈·재접속·우편 요청 구현. 실제 통과는 위 표로 한정합니다.
-- 최종 오프라인 검사: Node14 PASS, Python3 PASS. 실제 MCP 초기화/목록/관찰 시 게임 접속 없음, 금지 계정/타인 파티 대상/조기 부활 거절, wire UUID2종·응답 상관관계·정상 점당 투자를 검사했습니다.
+- 초기 오프라인 검사: Node14 PASS, Python3 PASS. 실제 MCP 초기화/목록/관찰 시 게임 접속 없음, 금지 계정/타인 파티 대상/조기 부활 거절, wire UUID2종·응답 상관관계·정상 점당 투자를 검사했습니다.
 - 제품 코드 변경이 없어 서버 전체 빌드/회귀는 재실행하지 않았습니다. controls/solo/duo 실행 전체는 FAIL입니다. enroll은 이전 생성 코드라 최상위 outcome이 없으며 개별6건 PASS입니다.
 - 우편 요청은 nonzero eventId와 pending_recovery/completed를 기다립니다. 완주하지 못했으므로 실제 우편 수령과 DB 확정 검증은 미실행입니다.
-- 최신 duo 서버 PID16548 exit0, 시나리오 PID30980 exit1, MCP PID27996 종료. stop으로 저장 후 종료했습니다. 01:10:56.8948285Z에 봇 경로 node/python/java 프로세스0·25569 리스너0을 확인했습니다. 이후 토비의 회귀 잠금은 건드리지 않았습니다.
-- god를 통해 Pam 리뷰를 요청합니다. 남은 작업은 제품 문제 검토, 봇 보스 생존 전략, 투표 성공, 화로·완주·우편·수련 검증입니다. B01을 우회하며 단독 시도를 반복하지 않습니다.
+- 수정 전 마지막 duo 서버 PID16548 exit0, 시나리오 PID30980 exit1, MCP PID27996 종료. stop으로 저장 후 종료했습니다. 01:10:56.8948285Z에 봇 경로 node/python/java 프로세스0·25569 리스너0을 확인했습니다. 이후 토비의 회귀 잠금은 건드리지 않았습니다.
+- 이상의 실행은 수정 전 기록입니다. B01 후속 수정·재시험과 최종 상태는 아래 절을 따릅니다.
+
+## 수정 후(5194c59) 재시험
+
+사람/god 7cbd70 지시로 별도 detached Dalmaru/.worktrees/p4fix-build를 만들고 5194c59를 `gradlew.bat build -x test --no-daemon`으로 빌드했습니다(BUILD SUCCESSFUL). Toby 작업트리는 변경하지 않았습니다. 해당 수정의 전체 회귀·Pam PASS는 god 통보이며 Oscar가 재실행한 검사는 아닙니다.
+
+서버 mods/dalmaru-0.1.0.jar만 교체했습니다. SHA256: `d311e0bfafd9038d1431556b4a03c03c93e225d2d3d9026e3744ae29500e8fc9`. 이전 JAR(`fab1831059dd5e6300b8595b4db29987e6ce94c9e44231817c0f1309dc98ddae`)와 실행 로그는 evidence/pre-fix에 보존했습니다. properties/online-mode/운영/클라이언트 JAR/비밀값은 변경하지 않았습니다.
+
+| 항목 | 수정 후 관찰 | 판정 |
+| --- | --- | --- |
+| 솔로 휴면 해제 | 양손검 및 검·방패 두 실행 모두 자연 사망→5초 후 정상 클릭 부활→다음 무리→철문수장 등장 | **재시험 PASS**. 수정 전 첫 무리 뒤 정지는 재현되지 않음. 완주 PASS와 구분 |
+| 인원/보스 | 1인 철문수장 HP10800/자세650. 2/3인 READY/ACTIVE도 재확인 | 해당 값 PASS. 수정본 2인 런은 보스 미도달. 3인 보스/봉화/수련 미검증 |
+| 자세 | 검·방패 솔로에서 NORMAL→COLLAPSED(80틱)→IMMUNE(300틱)→NORMAL. 두 번째 붕괴 01:24:04.359Z→면역 01:24:08.356Z | 전환과 약4초 붕괴 관찰 PASS. 단독 기술18/중복타/벽225/×1.3 독립 계측은 미검증. 첫 전환 벽시계 시간에는 사망 휴면이 포함됨 |
+| 파티/사망 | 3인 재접속/서바이벌 복구 재확인. 2인·3인에서 전원 쓰러짐 뒤 남은 부활 수가 있어도 실패·외부 복귀 | 관찰 PASS. 추방 성공은 아래 시나리오가 첫 무리에서 막혀 미검증 |
+| 화로/예고 | 철문수장 처치 실패. 패턴 영역 계측 안 함 | 계속 미검증. 화면 가독성은 봇불가 |
+| 완주/우편 | 양손검 솔로, 검·방패 솔로, 검·방패2인 모두 완주 실패 | FAIL(봇 시나리오). 보상 수령/수련/주간4번째 제한 미실행 |
+
+실행별 기록:
+
+- `post-fix-twohand/results-solo.json`, 01:16:48~01:18:38Z: 부활 후 다음 무리·철문수장 확인, 마지막 보스9714/10800, 완주 실패. 입장 체력1.4225(엔진 단위)인 실행입니다.
+- `results-solo.json`, 01:21:38~01:24:22Z: 검·방패, 입장 체력22.3333, 5회 클릭 부활과 6회 자연 사망, 철문수장 마지막9153.0011/10800. 무리 진행·붕괴·면역 관찰 후 완주 실패.
+- `results-duo.json`, 01:24:56~01:25:47Z: 검·방패2인, 남은 부활5인 사망자가 있는 상태에서 다른 사람도 쓰러져 전체 실패. 철문수장 미도달.
+- `results-votes.json`, 01:26:37~01:28:52Z: 3인 READY/ACTIVE·재접속·준비 구간 투표 거절까지 통과. 첫 무리 중 서버가 부활을 비활성화(remaining2, failed=true)하여 중단. OPEN/REMOVED 정족수 경로는 **실행되지 않음**. 원본 오류명 `revival exhausted before vote phase`는 봇의 과도한 해석이므로 이후 코드는 `server disabled revival`로 바로잡았습니다.
+
+회복·전투 한계: 식량17인 기록이 있으며 체력·식량을 인위적으로 회복하지 않았습니다. 정상 회복 경로를 확보하지 못한 입장 조건과 제한적인 방어/회피 AI가 결과에 영향을 줍니다. 여러 실행의 실패만으로 사람이 정상 완주할 수 없다고 결론내리지 않습니다. 자동 파티클 영역 회피는 미구현입니다. 반복 시도는 중단했습니다.
+
+추가 관찰 B04: 2/3인 전원 사망 실패에서 부활 예산5/2가 남았는데 채팅은 `부활 횟수를 모두 사용해 폐봉수대 공략에 실패했습니다.`입니다. 전원 사망 실패 판정 자체와 실패 사유 문구를 구분해야 합니다. B02/F6 마을 초대 거절 및 B03/ACTIVE 문구 손상도 수정본에서 재현됩니다. 보스 체력 상한 R01은 여전히 정적 후보이며 실재현하지 않았습니다.
+
+### 검·방패 fixture와 봇 교정
+
+기존 승인 Lv15 정상 장비 범위에서 B/C의 주무기를 `pilot.weapon.sword_shield.15`, 보조칸을 `pilot.offhand.shield.15`로 변경했습니다. 카탈로그에서 WARRIOR·방패 호환을 확인했고 임의 스탯/강화/제련을 더하지 않았습니다. SQL은 기존 두 캐릭터의 fixture 장비 행만 재사용합니다. before/after-shield-fixture 비교에서 A의 장비와 모든 봇의 profile/quest/profession 불변을 확인했습니다.
+
+첫 SQL은 직업 컬럼을 profession으로 잘못 참조해 트랜잭션이 중단됐으며 변경 없이 롤백됐습니다. CharacterRepository의 실제 base_job 컬럼으로 교정한 뒤 성공했습니다. 그 다음 입장 전 `invalid state: undefined`는 보행의 선택적 충돌 플래그가 undefined로 전달된 **봇 오류**였습니다. 점프 입력을 boolean으로 고치고 해당 재현 검사를 추가했습니다. 두 실패 모두 제품 결함으로 집계하지 않습니다. 초기 보조칸 오류와 함께 원본 증거를 보존했습니다.
+
+최종 오프라인 검사: **Node15 PASS / Python4 PASS**, scenario 문법 검사 PASS. fixture 감사가 A/프로필 변경을 거절하는 검사와 충돌 플래그 누락 보행 검사를 추가했습니다. 서버 전체 회귀는 반복하지 않았습니다.
+
+최종 votes 서버 PID30444 exit0, 시나리오 PID31340 exit1, MCP PID30384 종료. 직접 띄운 서버/봇은 모두 종료했고 01:30:10.4365442Z에 봇 경로 node/python/java 프로세스0·25569 리스너0을 확인했습니다. 테스트 DB는 백업과 새 봇을 남긴 상태이며 임의 복원하지 않았습니다.
+
+최종 상태는 **PARTIAL**입니다. god를 통해 Pam에 봇·fixture 안전성·판정 정확성 리뷰를 요청합니다. 다음에는 정상 회복 준비와 전투 전략을 먼저 정한 뒤 추방 성공·화로·완주·우편·수련을 검증해야 합니다. 서버 제품 코드는 Oscar가 변경하지 않았고 push도 하지 않았습니다.
 
 ## 실행 SQL 부록
 
@@ -158,5 +196,35 @@ DO $$ BEGIN IF current_database()<>'oscar_p4_playtest' THEN RAISE EXCEPTION 'Wro
 UPDATE dalmaru.character_equipment e SET location='INVENTORY',slot_id=NULL
 WHERE e.character_id IN ('496385aa-5998-4e96-af2d-6d817805a9ac'::uuid,'d3ea745b-fa3c-4618-841b-6f01ec67197f'::uuid) AND e.location='EQUIPPED' AND e.slot_id=1 AND e.item_id='starter.slot.1'
 AND EXISTS(SELECT 1 FROM dalmaru.character_equipment w WHERE w.character_id=e.character_id AND w.location='EQUIPPED' AND w.slot_id=0 AND w.item_id='pilot.weapon.two_handed_sword.15');
+COMMIT;
+```
+
+### BC_SWORD_SHIELD.sql
+
+```sql
+-- Approved Lv15 catalog equipment only; reuse the two bot-owned fixture items.
+BEGIN;
+SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='5s';
+CREATE TEMP TABLE target_bots(character_id uuid) ON COMMIT DROP;
+INSERT INTO target_bots VALUES ('496385aa-5998-4e96-af2d-6d817805a9ac'::uuid),('d3ea745b-fa3c-4618-841b-6f01ec67197f'::uuid);
+DO $$ BEGIN
+ IF current_database()<>'oscar_p4_playtest' THEN RAISE EXCEPTION 'Wrong database'; END IF;
+ IF (SELECT count(*) FROM target_bots b JOIN dalmaru.character_profiles p USING(character_id)
+ JOIN dalmaru.character_professions j USING(character_id) WHERE p.level=15 AND j.base_job='WARRIOR')<>2
+ OR (SELECT count(*) FROM target_bots b JOIN dalmaru.character_equipment e USING(character_id)
+ WHERE e.location='EQUIPPED' AND e.slot_id=0 AND e.item_id='pilot.weapon.two_handed_sword.15' AND e.enhancement=0 AND e.refinement_grade=0)<>2
+ OR (SELECT count(*) FROM target_bots b JOIN dalmaru.character_equipment e USING(character_id)
+ WHERE e.location='INVENTORY' AND e.item_id='starter.slot.1' AND e.enhancement=0 AND e.refinement_grade=0)<>2
+ THEN RAISE EXCEPTION 'Only the two expected warrior fixtures may change'; END IF;
+END $$;
+UPDATE dalmaru.character_equipment e SET item_id='pilot.weapon.sword_shield.15'
+FROM target_bots b WHERE e.character_id=b.character_id AND e.location='EQUIPPED' AND e.slot_id=0 AND e.item_id='pilot.weapon.two_handed_sword.15';
+UPDATE dalmaru.character_equipment e SET item_id='pilot.offhand.shield.15',required_level=15,profession='',location='EQUIPPED',slot_id=1
+FROM target_bots b WHERE e.character_id=b.character_id AND e.location='INVENTORY' AND e.item_id='starter.slot.1';
+DO $$ BEGIN
+ IF (SELECT count(*) FROM target_bots b JOIN dalmaru.character_equipment e USING(character_id)
+ WHERE e.location='EQUIPPED' AND ((e.slot_id=0 AND e.item_id='pilot.weapon.sword_shield.15') OR (e.slot_id=1 AND e.item_id='pilot.offhand.shield.15')))<>4
+ THEN RAISE EXCEPTION 'Expected two normal sword/shield pairs'; END IF;
+END $$;
 COMMIT;
 ```

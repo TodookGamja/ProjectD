@@ -1206,3 +1206,9 @@
 - 실제 25569/oscar_p4_playtest만: 생성/선택·1/2/3인 READY/ACTIVE·3분 내 재접속·자진 이탈·자연 사망/5초 후 클릭 부활·2인 철문수장 최대치 확인. controls/solo/duo 전체 FAIL, 부분 PASS와 미실행은 상세 보고서에 분리.
 - A 실제 이야기100XP 후 마을 보행 차단. B/C만 승인 fallback+양손 보조칸 fixture 교정, A 불변 비교. 전체 백업 선행·원본 SQL 보존.
 - 완주/화로/보상 우편/수련/투표 성공 미검증. 자기 서버 exit0·봇 종료, 25569 리스너0 확인. 다른 에이전트 잠금 미수정.
+
+## mdf-bot 5194c59 재시험 (2026-10-20, Oscar)
+- 5194c59 JAR 빌드 PASS(-x test), SHA d311e0bfafd9038d1431556b4a03c03c93e225d2d3d9026e3744ae29500e8fc9. 전체 회귀는 god 통보 Toby/Pam PASS 기준이며 Oscar 재실행 없음.
+- Node15/Python4 PASS, scenario 문법 PASS. 솔로 휴면 회귀 PASS: 자연 사망→클릭 부활→후속 무리→철문수장. HP10800/자세650, 붕괴80틱·면역300틱 전환 관찰.
+- 실제 완주는 실패. 2인/3인에서 부활 수가 남아도 전원 쓰러짐 후 실패를 관찰. 투표 성공/화로/완주 우편/수련 미검증. B/C 검·방패 SQL과 A/모든 profile·quest·profession 불변 비교 보존.
+- 최종 서버 exit0/클라이언트 exit1, 봇 경로 프로세스0·25569 리스너0 확인. 상세 tools/mdf-bot/PLAYTEST_RESULT.md 및 verification.json.

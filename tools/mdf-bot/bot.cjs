@@ -234,7 +234,7 @@ class DalmaruBot extends EventEmitter {
         // Same direct walking pattern as tools/autoplay; no block changes or teleport packets.
         await this.bot.lookAt(position.offset(x - position.x, this.bot.entity.height, z - position.z), true);
         this.bot.setControlState('forward', true);
-        this.bot.setControlState('jump', this.bot.entity.isInWater || this.bot.entity.isCollidedHorizontally);
+        this.bot.setControlState('jump', !!(this.bot.entity.isInWater || this.bot.entity.isCollidedHorizontally));
         if (Date.now() > nextReport) { this.event('moving', { target: { x, z }, position: this.position() }); nextReport = Date.now() + 5000; }
         await sleep(100);
       }
@@ -319,7 +319,7 @@ class DalmaruBot extends EventEmitter {
       }
       const guard = Date.now() - lastAttack >= 250;
       if (guard !== this.guarding) { this.send('guard_request', c.bool(guard)); this.guarding = guard; }
-      // The approved warrior fixture uses a 20-tick two-handed weapon.
+      // Conservative for both 20-tick two-handed and 16-tick sword/shield fixtures.
       const interval = this.state.character_profile_response?.profile.profession === 'WARRIOR' ? 1100 : 700;
       if (distance < 3.1 && visible(target) && Date.now() - lastAttack >= interval) { this.send('guard_request', c.bool(false)); this.guarding = false; bot.attack(target); lastAttack = Date.now(); }
       } catch (error) { this.stop(); this.event('error', { message: error.message }); }
