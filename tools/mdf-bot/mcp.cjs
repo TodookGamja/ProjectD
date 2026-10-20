@@ -1,4 +1,4 @@
-// No connection on MCP startup. Every game connection is pinned to P4 localhost:25569.
+// No connection on MCP startup. Connections use only the explicitly approved local test ports.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -8,13 +8,13 @@ const { Server } = dependencies('@modelcontextprotocol/sdk/server/index.js');
 const { StdioServerTransport } = dependencies('@modelcontextprotocol/sdk/server/stdio.js');
 const { ListToolsRequestSchema, CallToolRequestSchema } = dependencies('@modelcontextprotocol/sdk/types.js');
 const stringify = value => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? v.toString() : v);
-const evidence = path.join(__dirname, 'evidence'); fs.mkdirSync(evidence, { recursive: true });
+const evidence = process.env.MDF_BOT_EVIDENCE || path.join(__dirname, 'evidence'); fs.mkdirSync(evidence, { recursive: true });
 const log = path.join(evidence, `packets-${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}.jsonl`);
 const bots = new Map(BOT_NAMES.map(name => [name, new DalmaruBot(name, event => fs.appendFileSync(log, stringify(event) + '\n'))]));
-const methods = ['connect', 'list', 'enroll', 'select', 'configureStats', 'configureWarrior', 'storyState', 'storyAction', 'chooseWarrior', 'fieldFight', 'partyInvite', 'partyAccept', 'p4', 'enter', 'ready', 'brazier', 'claimMail', 'skill', 'dodge', 'revive', 'spectate', 'town', 'move', 'fight', 'stop', 'disconnect'];
+const methods = ['connect', 'list', 'enroll', 'select', 'guideCreate', 'guideOperation', 'configureStats', 'configureWarrior', 'verifySkillCap', 'waypointList', 'storyState', 'storyAction', 'chooseWarrior', 'fieldFight', 'partyInvite', 'partyAccept', 'p4', 'enter', 'ready', 'brazier', 'claimMail', 'skill', 'dodge', 'revive', 'spectate', 'town', 'move', 'fight', 'stop', 'disconnect'];
 const server = new Server({ name: 'dalmaru-p4-test-bot', version: '0.1.0' }, { capabilities: { tools: {} } });
 server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: [
-  { name: 'dalmaru_bot_action', description: 'Approved three P4 test accounts only; port 25569. No raw packets, console/GM commands, or arbitrary accounts.', inputSchema: { type: 'object', properties: { bot: { type: 'string', enum: BOT_NAMES }, action: { type: 'string', enum: methods }, args: { type: 'array' } }, required: ['bot', 'action'], additionalProperties: false } },
+  { name: 'dalmaru_bot_action', description: 'Approved three test accounts on isolated localhost test ports only. No raw packets, console/GM commands, or arbitrary accounts.', inputSchema: { type: 'object', properties: { bot: { type: 'string', enum: BOT_NAMES }, action: { type: 'string', enum: methods }, args: { type: 'array' } }, required: ['bot', 'action'], additionalProperties: false } },
   { name: 'dalmaru_bot_observe', description: 'Read decoded protocol 34 state and recent events. Does not connect or move.', inputSchema: { type: 'object', properties: { bot: { type: 'string', enum: BOT_NAMES }, after: { type: 'integer', minimum: 0 } }, required: ['bot'], additionalProperties: false } }
 ] }));
 let busy = false;

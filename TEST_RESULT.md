@@ -1,5 +1,10 @@
 # 검증 결과
 
+## 2026-10-20 MDF-23 봇 집중 검사
+- Node 단위 검사 19/19 PASS: 실제 타격 호출, 연속 예고에서도 안전 영역 공격 유지, 입자 외곽선 안전 이동, 새 가이드 캐릭터/삭제 대상 제한 포함.
+- Python 안전 검사 4/4 PASS, bot/scenario 및 Python 문법 검사 PASS, git diff --check PASS.
+- 제품 코드·JAR·프로토콜·DB fixture 수치를 수정하지 않았다. 실플레이 결과는 완료 후 별도 기록한다(현재 진행 중).
+
 - 2026-09-28 CTP-001 컴파일: 통과. `compileJava compileClientJava --no-daemon`으로 폐봉수대 맵·보스·화로 전환 코드를 확인했다. 실제 Minecraft 조작 검증은 미실행이다.
 
 > 문서 ID: EVD-001 · 분류: 현황·증적 · 상태: 증적 기록
@@ -1212,3 +1217,8 @@
 - Node15/Python4 PASS, scenario 문법 PASS. 솔로 휴면 회귀 PASS: 자연 사망→클릭 부활→후속 무리→철문수장. HP10800/자세650, 붕괴80틱·면역300틱 전환 관찰.
 - 실제 완주는 실패. 2인/3인에서 부활 수가 남아도 전원 쓰러짐 후 실패를 관찰. 투표 성공/화로/완주 우편/수련 미검증. B/C 검·방패 SQL과 A/모든 profile·quest·profession 불변 비교 보존.
 - 최종 서버 exit0/클라이언트 exit1, 봇 경로 프로세스0·25569 리스너0 확인. 상세 tools/mdf-bot/PLAYTEST_RESULT.md 및 verification.json.
+
+
+## MDF-23 봇 검증 최종 (2026-10-20)
+- Node24/24, Python4/4 PASS. solo COMPLETED/우편2 claimed_at 확인; 3인 투표 OPEN/REMOVED PASS.
+- P1/P2 r2 원본 7 PASS/2 봇 기대값 FAIL 보존, 후속 guide-checks3 PASS. 상위 이야기/전직/귀환 등 미실행 경로를 PASS로 계산하지 않음.

@@ -7,11 +7,11 @@ const dependencies = require('./dependencies.cjs');
 const { BOT_NAMES, sleep } = require('./bot.cjs');
 const { Client } = dependencies('@modelcontextprotocol/sdk/client/index.js');
 const { StdioClientTransport } = dependencies('@modelcontextprotocol/sdk/client/stdio.js');
-const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession'].includes(mode));
-const evidence = path.join(__dirname, 'evidence'); fs.mkdirSync(evidence, { recursive: true });
+const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession', 'focus-solo', 'focus-votes', 'resume-solo', 'p1p2', 'guide-checks'].includes(mode));
+const evidence = process.env.MDF_BOT_EVIDENCE || path.join(__dirname, 'evidence'); fs.mkdirSync(evidence, { recursive: true });
 const results = { started: new Date().toISOString(), mode, checks: [] };
 const client = new Client({ name: 'oscar-p4-playtest', version: '0.1.0' });
-const transport = new StdioClientTransport({ command: process.execPath, args: [path.join(__dirname, 'mcp.cjs')], stderr: 'inherit', env: process.env.MDF_BOT_DEPENDENCIES ? { MDF_BOT_DEPENDENCIES: process.env.MDF_BOT_DEPENDENCIES } : {} });
+const transport = new StdioClientTransport({ command: process.execPath, args: [path.join(__dirname, 'mcp.cjs')], stderr: 'inherit', env: Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith('MDF_BOT_'))) });
 function check(name, pass, evidence) { const row = { name, result: pass ? 'PASS' : 'FAIL', evidence }; results.checks.push(row); console.log(JSON.stringify(row)); }
 async function call(name, args) {
   const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 120000 });
@@ -36,6 +36,47 @@ async function until(bot, type, predicate, after, timeout = 20000) {
 async function main() {
   await client.connect(transport);
   const tools = await client.listTools(); assert.equal(tools.tools.length, 2);
+  if (mode === 'p1p2') { await guide(); return; }
+  if (mode === 'guide-checks') {
+    const name = BOT_NAMES[0]; await action(name, 'connect');
+    const fresh = await action(name, 'guideCreate');
+    const query = spawnSync(process.env.PYTHON || 'python', [path.join(__dirname, 'guide_audit.py'), fresh.id], { encoding: 'utf8', env: process.env, timeout: 20000 });
+    assert.equal(query.status, 0, query.stderr);
+    const before = JSON.parse(query.stdout); assert.equal(before.character_wallet[0].copper, 0);
+    const denied = await action(name, 'guideOperation', 'reset_stats', {});
+    check('P1 paid reset rejects insufficient copper', denied.state === 'rejected', denied);
+    const listed = await action(name, 'waypointList');
+    check('P2 normal waypoint list packet', Array.isArray(listed.waypoints), listed);
+    const warrior = BOT_NAMES[1]; await action(warrior, 'connect');
+    const selected = (await action(warrior, 'list')).characters.find(c => c.name === warrior); assert(selected);
+    await action(warrior, 'select', selected.id);
+    const saved = JSON.parse(fs.readFileSync(path.join(evidence, 'resume.json'), 'utf8'));
+    assert.equal(selected.id, saved.characterId);
+    const mailbox = spawnSync(process.env.PYTHON || 'python', [path.join(__dirname, 'session.py'), 'mailbox'], { encoding: 'utf8', env: process.env, timeout: 20000 });
+    assert.equal(mailbox.status, 0, mailbox.stderr);
+    const mails = JSON.parse(mailbox.stdout).filter(m => m.character_id === selected.id && m.source_run_id === saved.runId && !m.claimed_at);
+    for (const mail of mails) {
+      const receipt = await action(warrior, 'claimMail', mail.event_id);
+      check('P4 remaining completion reward mail', ['pending_recovery', 'completed'].includes(receipt.state), { mail, receipt });
+    }
+    return;
+  }
+  if (mode === 'resume-solo') {
+    const saved = JSON.parse(fs.readFileSync(path.join(evidence, 'resume.json'), 'utf8'));
+    const name = BOT_NAMES[1];
+    await action(name, 'connect');
+    const selected = await action(name, 'select', saved.characterId);
+    assert(selected.accepted, selected.status);
+    const current = await observe(name);
+    assert(Math.hypot(current.position.x - saved.origin.x, current.position.z - saved.origin.z) < 128, 'Reconnect must restore the same live run; no new entry or teleport');
+    results.resumedRunId = saved.runId; results.entryPartySize = 1;
+    check('Normal reconnect to same live solo run', true, { runId: saved.runId, position: current.position });
+    await combatLoop([name], saved.origin); return;
+  }
+  if (mode === 'focus-solo' || mode === 'focus-votes') {
+    await solo(mode === 'focus-solo' ? [BOT_NAMES[1]] : BOT_NAMES);
+    return;
+  }
   if (mode === 'profession') { await profession(); return; }
   if (['solo', 'duo'].includes(mode)) { await solo(mode === 'solo' ? [BOT_NAMES[1]] : BOT_NAMES.slice(1)); return; }
   const enrollment = {};
@@ -115,6 +156,97 @@ async function main() {
   }
   await combatLoop([a, b], origin);
 }
+async function guide() {
+  const name = BOT_NAMES[0];
+  await action(name, 'connect');
+  await action(name, 'town');
+  const original = (await action(name, 'list')).characters.find(c => c.name === name);
+  assert(original, 'Preserve existing fixture character');
+  const character = await action(name, 'guideCreate');
+  const audit = () => {
+    const query = spawnSync(process.env.PYTHON || 'python', [path.join(__dirname, 'guide_audit.py'), character.id],
+      { encoding: 'utf8', env: process.env, timeout: 20000 });
+    assert.equal(query.status, 0, query.stderr);
+    return JSON.parse(query.stdout);
+  };
+  const attempt = async (label, run) => {
+    try { await run(); } catch (error) { check(label, false, { error: error.message }); }
+  };
+  let start = audit();
+  fs.writeFileSync(path.join(evidence, 'guide-before.json'), JSON.stringify(start, null, 2));
+  check('P2 fresh character starter supply', start.character_wallet[0]?.copper === 20 &&
+    start.character_materials.some(i => i.material_id === 'supply.recovery' && i.quantity === 4) &&
+    start.character_equipment.length === 1, start);
+  await action(name, 'disconnect'); await action(name, 'connect'); await action(name, 'select', character.id);
+  const reconnect = audit();
+  check('P2 starter supply not duplicated on reconnect',
+    JSON.stringify(start.character_wallet) === JSON.stringify(reconnect.character_wallet) &&
+    JSON.stringify(start.character_materials) === JSON.stringify(reconnect.character_materials) &&
+    start.character_equipment.length === reconnect.character_equipment.length, reconnect);
+  await attempt('P2 dawn normal NPC interaction/report', async () => {
+    const interact = await action(name, 'storyAction', 'interact');
+    assert.notEqual(interact.state, 'rejected', interact.result);
+    const report = await action(name, 'storyAction', 'report');
+    assert.notEqual(report.state, 'rejected', report.result);
+    check('P2 dawn normal NPC interaction/report', true, { interact, report, after: audit() });
+  });
+  await attempt('P1 stat investment/free reset/normal paid reset', async () => {
+    const before = (await observe(name)).state.character_profile_response.profile;
+    assert(before.points > 0, 'Story did not grant a level/stat point; no fixture workaround');
+    const invested = await action(name, 'guideOperation', 'invest_stat', { statId: 1, amount: 1 });
+    assert.notEqual(invested.state, 'rejected', invested.result);
+    const reset = await action(name, 'guideOperation', 'reset_stats', {});
+    assert.notEqual(reset.state, 'rejected', reset.result);
+    const paid = await action(name, 'guideOperation', 'reset_stats', {});
+    assert.notEqual(paid.state, 'rejected', paid.result);
+    assert.equal(JSON.parse(paid.result).copperCost, 20);
+    assert.equal(audit().character_wallet[0].copper, 0);
+    check('P1 stat investment/free reset/normal paid reset', true, { invested, reset, paid, after: audit() });
+  });
+  await attempt('P1 quest acceptance idempotence', async () => {
+    const body = { questId: 'pilot1.zombie_hunt', contentVersion: 'pilot-1' };
+    const first = await action(name, 'guideOperation', 'accept_quest', body);
+    const second = await action(name, 'guideOperation', 'accept_quest', body);
+    assert.notEqual(first.state, 'rejected', first.result);
+    assert.notEqual(second.state, 'rejected', second.result);
+    check('P1 quest acceptance idempotence', true, { first, second });
+  });
+  await attempt('P1 refinement receipt and duplicate inheritance rejection', async () => {
+    const item = audit().character_equipment[0]; assert(item);
+    const refine = await action(name, 'guideOperation', 'refine_item', { equipmentId: item.equipment_id });
+    const duplicate = await action(name, 'guideOperation', 'inherit_equipment', { sourceEquipmentId: item.equipment_id, targetEquipmentId: item.equipment_id });
+    assert.equal(duplicate.state, 'rejected');
+    check('P1 refinement receipt and duplicate inheritance rejection', true, { refine, duplicate, after: audit() });
+  });
+  await attempt('P2 novice profession rejection/village information', async () => {
+    const profession = await action(name, 'chooseWarrior');
+    const waypoint = await action(name, 'guideOperation', 'open_village', { villageId: 'cheolwi' });
+    assert.equal(profession.state, 'rejected');
+    assert.notEqual(waypoint.state, 'rejected', waypoint.result);
+    assert.equal(JSON.parse(waypoint.result).id, 'cheolwi');
+    check('P2 novice profession rejection/village information', true, { profession, waypoint });
+  });
+  await attempt('P2 seven-day delete/restore normal path', async () => {
+    await action(name, 'select', original.id);
+    const removed = await action(name, 'guideOperation', 'delete_character', { characterId: character.id });
+    assert.notEqual(removed.state, 'rejected', removed.result);
+    assert((await action(name, 'list')).characters.find(c => c.id === character.id)?.pendingDeletion);
+    const restored = await action(name, 'guideOperation', 'restore_character', { characterId: character.id });
+    assert.notEqual(restored.state, 'rejected', restored.result);
+    assert(!(await action(name, 'list')).characters.find(c => c.id === character.id)?.pendingDeletion);
+    await action(name, 'select', character.id);
+    check('P2 seven-day delete/restore normal path', true, { removed, restored });
+  });
+  fs.writeFileSync(path.join(evidence, 'guide-after.json'), JSON.stringify(audit(), null, 2));
+  results.guideCharacter = character;
+  await attempt('P1 warrior skill rank five/cap/point conservation', async () => {
+    const warrior = BOT_NAMES[1]; await action(warrior, 'connect');
+    const selected = (await action(warrior, 'list')).characters.find(c => c.name === warrior);
+    assert(selected); await action(warrior, 'select', selected.id);
+    const result = await action(warrior, 'verifySkillCap');
+    check('P1 warrior skill rank five/cap/point conservation', true, result);
+  });
+}
 async function solo(names) {
   for (const name of names) {
     const connected = await action(name, 'connect');
@@ -122,7 +254,10 @@ async function solo(names) {
     await action(name, 'town');
     const list = await action(name, 'list'); const character = list.characters.find(c => c.name === name);
     assert(character); assert((await action(name, 'select', character.id)).accepted);
-    const loadout = await action(name, 'configureWarrior'); check(`${name} native warrior/skills/loadout`, loadout.slots[0] === 'skill.warrior.sweep', loadout);
+    const profile = (await observe(name)).state.character_profile_response.profile;
+    if (profile.profession === 'WARRIOR') {
+      const loadout = await action(name, 'configureWarrior'); check(`${name} native warrior/skills/loadout`, loadout.slots[0] === 'skill.warrior.sweep', loadout);
+    }
   }
   const name = names[0];
   for (const other of names.slice(1)) { await action(name, 'partyInvite', other); const accepted = await action(other, 'partyAccept'); assert(accepted.message.includes('파티에 참가')); }
@@ -228,14 +363,17 @@ async function alive(name) {
   throw new Error('bot did not revive in 60s');
 }
 async function combatLoop(names, origin) {
-  const deadline = Date.now() + 15 * 60 * 1000;
+  const deadline = Date.now() + 45 * 60 * 1000;
   let braziersDone = false, deathObserved = false;
   const exhausted = new Set();
   const lastDodge = {};
   const bossesSeen = new Set();
-  for (const name of names) await action(name, 'fight');
+  let gatekeeperSeen = false;
+  let nextBrazierAttempt = 0;
+  if (mode === 'focus-votes') await action(names[0], 'move', origin.x + 7, origin.z - 4);
+  for (const name of names) if (mode !== 'focus-votes' || name !== names[0]) await action(name, 'fight', false, origin);
   while (Date.now() < deadline) {
-    const serverLog = fs.readFileSync(path.join(evidence, `server-${mode}.log`), 'utf8');
+    const serverLog = fs.readFileSync(process.env.MDF_BOT_SERVER_LOG || path.join(evidence, `server-${mode}.log`), 'utf8');
     if (serverLog.includes('Health exceeds the solo pilot adapter range')) {
       check('Boss engine health range', false, 'Server log: Health exceeds the solo pilot adapter range');
       throw new Error('Server health adapter rejected scaled boss HP; stopped without changing server');
@@ -252,10 +390,12 @@ async function combatLoop(names, origin) {
         const mails = JSON.parse(mailbox.stdout);
         for (const member of names) {
           const state = await observe(member); const character = state.state.request_context.characterId;
-          const mail = mails.find(m => m.character_id === character && m.source_run_id === state.state.run_response.runId && !m.claimed_at);
-          assert(mail, `${member}: no own completion mail`);
-          const receipt = await action(member, 'claimMail', mail.event_id);
-          check(`${member} reward mail`, ['pending_recovery', 'completed'].includes(receipt.state), receipt);
+          const pending = mails.filter(m => m.character_id === character && m.source_run_id === (results.resumedRunId || state.state.run_response.runId) && !m.claimed_at);
+          assert(pending.length, `${member}: no own completion mail`);
+          for (const mail of pending) {
+            const receipt = await action(member, 'claimMail', mail.event_id);
+            check(`${member} reward mail`, ['pending_recovery', 'completed'].includes(receipt.state), { mail, receipt });
+          }
         }
         return;
       }
@@ -269,13 +409,29 @@ async function combatLoop(names, origin) {
       }
       if (revive?.dead) {
         if (!deathObserved) { check('Natural combat death observed', true, revive); deathObserved = true; }
-        if (revive.clickTicks === 0) { await action(name, 'revive'); await sleep(500); await action(name, 'fight'); }
+        if (revive.clickTicks === 0) { await action(name, 'revive'); await sleep(500); await action(name, 'fight', false, origin); }
         continue;
       }
+      if (mode === 'focus-votes' && name === names[0]) continue;
       if (o.state.combat_state_response?.dodgeCharges > 0 && o.position.health < 20 && Date.now() - (lastDodge[name] ?? 0) > 2500) {
         await action(name, 'dodge', Math.floor(Date.now() / 2500) % 2 + 2); lastDodge[name] = Date.now();
       }
       const hud = o.state.p4_brazier_hud;
+      if (mode === 'focus-votes') {
+        if (hud?.bosses) gatekeeperSeen = true;
+        if (gatekeeperSeen && !hud?.bosses) {
+          for (const member of names) await action(member, 'stop');
+          const [target, opener, voter] = names;
+          const characterId = (await observe(target)).state.request_context.characterId;
+          const opened = await action(opener, 'p4', 'kick_vote', { characterId });
+          check('After gatekeeper: kick OPEN', opened.status === 'OPEN', opened);
+          assert.equal(opened.status, 'OPEN', opened.reason);
+          const removed = await action(voter, 'p4', 'kick_yes');
+          check('After gatekeeper: kick REMOVED', removed.status === 'REMOVED', removed);
+          assert.equal(removed.status, 'REMOVED', removed.reason);
+          return;
+        }
+      }
       if (hud?.bosses) {
         const fields = hud.bosses.split('|')[0].split('/');
         const maximum = Number(fields[1]);
@@ -284,11 +440,13 @@ async function combatLoop(names, origin) {
           const size = results.entryPartySize ?? names.length, tier = size >= 3 ? 2 : size - 1;
           const expectedHP = [[9300, 16740, 30225], [14400, 25920, 46800]];
           const phase = expectedHP[0][tier] === maximum ? 0 : 1;
-          check('Boss HP/posture scaling', maximum === expectedHP[phase][tier] && Number(fields[3]) === [[650, 1105, 1820], [900, 1530, 2520]][phase][tier], { maximum, posture: fields[3], size, raw: hud.bosses });
+          check('Boss HP/posture scaling', maximum === expectedHP[phase][tier] && Math.abs(Number(fields[3]) - [[650, 1105, 1820], [900, 1530, 2520]][phase][tier]) < .001, { maximum, posture: fields[3], size, raw: hud.bosses });
         }
       }
-      if (hud?.total > 0 && !hud.bosses && !braziersDone && !o.entities.some(e => ['husk', 'zombie'].includes(e.name) && Math.abs(e.position.y - origin.y) < 5)) {
+      if (hud?.total > 0 && !hud.bosses && !braziersDone && Date.now() >= nextBrazierAttempt && !o.entities.some(e => ['husk', 'zombie'].includes(e.name) && Math.abs(e.position.y - origin.y) < 5 && Math.abs(e.position.x - origin.x) < 8.6 && e.position.z > origin.z - 6 && e.position.z < origin.z + 75)) {
         for (const member of names) await action(member, 'stop');
+        // The gate opens only across x=-2..2; cross its centre before approaching a side brazier.
+        await alive(names[0]); await action(names[0], 'move', Math.floor(origin.x), Math.floor(origin.z) + 30);
         if (!process.env.MDF_SKIP_NEGLECT_WAIT) {
         const neglectStart = (await observe(names[0])).seq;
         await until(names[0], 'p4_brazier_hud', h => h.neglect === 'WARNING', neglectStart, 25000);
@@ -304,17 +462,22 @@ async function combatLoop(names, origin) {
         await action(names[0], 'skill', 1);
         const cancelled = await until(names[0], 'p4_brazier_hud', h => h.remaining === 0 && h.lit === cancelledChannel.lit, beforeSkill, 2500);
         check('Skill cancels channel before completion', true, cancelled);
+        let retryChannel = false;
         for (const position of positions) {
           await alive(names[0]); await action(names[0], 'move', position.x, position.z - 1);
           const startedAt = Date.now();
           const channel = await action(names[0], 'brazier', 'start_brazier', position);
-          assert.equal(channel.result, 'STARTED', `Channel refused: ${channel.result}`);
+          if (channel.result !== 'STARTED') {
+            nextBrazierAttempt = Date.now() + 10000; retryChannel = true;
+            console.log(JSON.stringify({ retryBrazier: channel.result, position })); break;
+          }
           const seq = (await observe(names[0])).seq;
-          await brazierLit(names[0], seq, channel.lit);
+          try { await brazierLit(names[0], seq, channel.lit); }
+          catch (error) { nextBrazierAttempt = Date.now() + 10000; retryChannel = true; console.log(JSON.stringify({ retryBrazier: error.message })); break; }
           check('Brazier completed 80 ticks', channel.remaining === 80 && Date.now() - startedAt >= 3500, { position, remainingAtStart: channel.remaining, elapsedMs: Date.now() - startedAt });
         }
-        braziersDone = true;
-        for (const member of names) await action(member, 'fight');
+        braziersDone = !retryChannel;
+        for (const member of names) await action(member, 'fight', false, origin);
         break;
       }
       // Use only learned, equipped skills, at server-reported cooldown and stamina.

@@ -60,6 +60,7 @@ const decoders = {
   character_profile_response: r => ({ id: r.uuid(), profile: profile(r) }),
   request_context: r => ({ generation: r.vl(), characterId: r.uuid(true) }),
   operation_receipt: r => ({ requestId: r.vl(), operationId: r.uuid(true), eventId: r.uuid(true), state: r.str(32), result: r.str(8192), replayed: r.bool() }),
+  waypoint_response: r => ({ requestId: r.vl(), characterId: r.uuid(), status: r.str(), waypoints: r.list(r => r.str(128)) }),
   run_response: r => ({ requestId: r.vl(), accepted: r.bool(), runId: r.uuid(), partySize: r.vi(), scalingTier: r.vi(), state: r.str(), status: r.str() }),
   run_revive_state: r => ({ dead: r.bool(), remaining: r.vi(), clickTicks: r.vi(), autoTicks: r.vi(), failed: r.bool() }),
   p4_state: r => ({ requestId: r.vl(), status: r.str(16), rosterRevision: r.vi(), stageRevision: r.vi(), reason: r.str(256) }),

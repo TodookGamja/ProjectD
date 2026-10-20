@@ -1,4 +1,17 @@
+## 2026-10-20 최종 결과
+P4 잔여 솔로 완주·보상 우편2개 수령·3인 철문수장 후 추방은 PASS입니다. 과거 PARTIAL 절은 당시 결과입니다. 최신 근거는 PLAYTEST_RESULT.md의 최종 절과 P1P2_PLAYTEST_RESULT.md를 보십시오. P1/P2 전체는 PARTIAL이며 미실행 양성 경로를 별도로 기록했습니다.
+
+`session.py p1p2`는 새 가이드 캐릭터 시험입니다. 이미 소모한 무료권/완료한 이야기를 초기화하는 재실행 도구가 아닙니다. `guide-checks`는 잔액0 거절·역참 목록·resume.json에 기록한 완료 런의 남은 우편만 확인합니다. 이 모드는 기존 fixture/백업을 사용하며 DB를 변경하는 fixture 단계를 실행하지 않습니다.
+
 # P4 전용 MCP 테스트 봇
+
+## MDF-23 추가 검증
+
+- 기본 인스턴스는 25569/oscar_p4_playtest입니다. 승인된 복제는 25571/oscar_p4_playtest_b 및 p4-playtest-b/server만 사용합니다. 25570은 Grok P3 전용이므로 거절합니다. server.properties/online-mode는 수정하지 않습니다.
+- parallel.py는 먼저 pg_dump를 보존하고 복제 DB/월드를 만든다. 기존 복제 DB/디렉터리가 있으면 덮어쓰지 않는다. 증거는 evidence/combat-<UTC>/에 분리된다. 생성한 정확한 Java/Node handle만 정리하며 taskkill /T는 사용하지 않는다.
+- session.py focus-solo는 솔로 완주·우편, focus-votes는 3인 철문수장 뒤 OPEN/REMOVED까지만 검증한다. 통과한 시나리오는 재실행하지 않는다. 시험별 MDF_BOT_PORT/DATABASE/SERVER/EVIDENCE를 일치시키며 허용 조합 이외에는 중단한다.
+- p1p2 모드는 A 계정의 새 P4BotA_1020_P2 슬롯에만 생성/스탯/초기화/생명주기 검사를 하며 기존 전투 fixture를 보존한다. guide_audit.py는 이 캐릭터의 소유권을 확인한 SELECT 전용 증거 조회다.
+- 예고는 실제 서버 입자 외곽선을 읽는다. 위험 영역을 피한 뒤 안전한 위치에서는 계속 공격한다. 인벤토리에 실제 음식이 있을 때만 정상 consume을 사용하며 supply.recovery의 미구현 사용 API를 새로 만들지 않는다.
 
 기준 `a5aa5ff` / Dalmaru 프로토콜 34. 제품 코드와 기존 tools/autoplay를 변경하지 않습니다.
 임의 서버·임의 계정·콘솔 명령·raw packet 입력은 제공하지 않습니다.

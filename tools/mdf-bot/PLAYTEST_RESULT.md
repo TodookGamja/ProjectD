@@ -1,5 +1,18 @@
 # P4 MCP 봇 플레이 검증 — PARTIAL
 
+## MDF-23 잔여 검증 — 2026-10-20 07:03Z 진행 상태
+- 브랜치 oscar/mdf-bot-combat(a6d4a7d 기준), 제품 JAR BE790E5175CC2FE6FA7C7AB7920C03848C8E87CD220750595CEE053D41B78B5A. 제품 코드/프로토콜/스탯·장비 fixture/운영 DB 변경 없음.
+- 증거 루트: `Dalmaru/.worktrees/bot-run/tools/mdf-bot/evidence/combat-2026-10-20T06-25-22.703119+00-00/`.
+- 실행 전 `before-parallel.dump`로 oscar_p4_playtest 백업, SHA256 `68fac391057d5f21d928277b25ccaafb9af4f21added792408a430ea1c2cdbcc`. 복제 DB oscar_p4_playtest_b·월드는 승인 범위에서 생성했고 server.properties는 수정하지 않았다.
+| 남은 조건 | 결과 | 근거 |
+|---|---|---|
+| 3인 철문수장 처치 후 추방 OPEN → REMOVED | **PASS** | `focus-votes-r3/results-focus-votes.json`, 06:46:41~07:02:51Z, 30,225 HP 처치 후 두 상태 확인. 프로세스 server/client exit0, 종료07:02:53Z |
+| 솔로 원혼봉수장 처치·완주·우편 수령 (MDF-12) | 진행 중 | `focus-solo-r4/`; 이전 실패를 PASS로 합산하지 않음 |
+- 3인 시험의 A는 기존 무전직 fixture를 그대로 유지한 채 입구에 대기했고 B/C가 정상 전투했다. 기능 검증이며 ‘동일 직업/동일 화력의 전사3인 밸런스’ 증거는 아니다.
+- 실패 보존: 최초 솔로는 좁은 문 옆 직진 이동으로 막힘→중앙 경유 수정. 3인r2는 A 부활 소진 후 보스1,082 HP에서 중단→A 안전 대기. 솔로r3는 최종보스4,707 HP까지 갔으나 연속 예고 동안 안전 위치에서도 공격을 멈추는 봇 버그로 중단→위험 밖 공격/안전 경로 접근 수정.
+- 봇 검사 Node19/Python4 PASS. /T 종료·GM·순간이동·강제 회복·완주 기록 SQL 쓰기 없음. 실물 인벤토리에 음식이 있을 때만 정상 consume. 사람용 항목은 화면·소리만 총5분으로 통합.
+
+
 TASK_ID: mdf-bot / AGENT: OSCAR / 2026-10-20 UTC
 
 Hello34를 구현한 전용 MCP(Model Context Protocol) 봇으로 실제 P4 서버에 접속했습니다. 1·2·3인 입장, 재접속·이탈·자연 전투·클릭 부활은 확인했습니다. **완주하지 못했으므로 P4 플레이 검증 완료가 아닙니다.** 제품 코드는 수정하지 않았습니다.
@@ -228,3 +241,24 @@ DO $$ BEGIN
 END $$;
 COMMIT;
 ```
+
+
+## MDF-23 최종 잔여 검증 — 2026-10-20 07:47Z
+
+서버 BE790E51, protocol34, 25569/oscar_p4_playtest. 복제 추방 시험만 25571/oscar_p4_playtest_b. 기존 fixture를 유지했고 제품/JAR/DB 행 직접 수정, GM, 강제 회복·처치·순간이동은 사용하지 않았습니다.
+
+| 남은 항목 / 화면 경로 | 결과 | 근거 |
+|---|---|---|
+| 솔로 F6 → 원혼봉수장 → 완주 | PASS | 런 `4f8f573e-a469-418e-b0dc-26c3049dfe47`, 06:56:53Z 시작, 07:39:09Z DB COMPLETED. 45분 상한 이내 |
+| 완주 → 우편 수령 | PASS | 핵 `7d5fc7d1-4f85-4ac1-b445-6128036c1b0c` 07:39:10Z claimed_at; Lv15 장비 상자 `f497d8a9-f1c5-47aa-91f6-96dd4b0fde8b` 07:47:00Z claimed_at. 정상 operation_receipt와 DB 저장 확인 |
+| 3인 철문수장 처치 → F6 추방 제안 → 찬성 | PASS | focus-votes-r3, 30,225 HP 처치 후 OPEN, REMOVED. Java/client exit0 |
+| MDF-12: 솔로 우회 없는 완주 | PASS | 승인된 Lv15 fixture 1명, 정상 이동·공격·기술·부활·재접속으로 동일 런 완주. 진행/완주 SQL·GM 없음 |
+
+증거 루트: `tools/mdf-bot/evidence/combat-2026-10-20T06-25-22.703119+00-00/`.
+`focus-solo-final/results-resume-solo.json`, `continuity-summary.json`, `guide-checks/results-guide-checks.json`, `focus-votes-r3/results-focus-votes.json` 및 각 packets/console/server 로그를 함께 보십시오.
+
+솔로는 봇 교체·철창 이동 디버깅을 포함해 42분 16초, 사망 5회, 접속 9회입니다. 최종 보스는 07:30:04~07:39:09Z 약 9분 5초입니다. 예고 관측/이동 시도 248회는 무피격 성공 횟수가 아닙니다. 이 결과로 사람의 전투 시간이나 난이도 목표 달성을 주장하지 않습니다. 3인은 무전직 A가 입구 모서리에 대기하고 전사 B/C가 전투한 명단이므로 동일 화력 전사 3인 밸런스 검증이 아닙니다. 3인 전체 완주는 이번 잔여 요청 범위가 아닙니다.
+
+봇 변경: 서버 예고 입자 경계 회피, 안전할 때 공격 지속, 실제 음식만 섭취, 서버 쿨다운/기력 기반 기술 사용, 45분 제한, 철창에 걸린 목표는 열린 중앙 통로로 접근. 강제 부활·서버 우회는 없습니다. 기존 제어기를 바꾸기 위해 자체 감독/정리 Python만 일시 정지했으며 최종적으로 모두 재개·종료했습니다. 최종 제어기 exit0; 원래 런 소유자의 client_exit1은 의도적인 제어기 교체 기록이므로 최종 결과와 구별합니다. 25569/25571 리스너 및 자체 Java/Node/정지 부모가 남지 않았음을 확인했습니다.
+
+화면·소리만 남긴 사람 확인은 `hive/research/MDF_P4_HUMAN_5MIN.md`의 총 5분입니다. P1/P2 미검증 게임 흐름은 그 문서로 넘기지 않았습니다.

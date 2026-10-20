@@ -3,6 +3,9 @@ const { randomUUID } = require('node:crypto');
 const assert = require('node:assert/strict');
 const c = require('./codec.cjs');
 const dependencies = require('./dependencies.cjs');
+const { Hazards, contains } = require('./hazards.cjs');
+const PORT = Number(process.env.MDF_BOT_PORT || 25569);
+assert([25569, 25571].includes(PORT), 'Approved isolated test ports only');
 const BOT_NAMES = ['P4BotA_1020', 'P4BotB_1020', 'P4BotC_1020'];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const committed = receipt => ['pending_recovery', 'completed'].includes(receipt.state) && receipt.eventId !== '00000000-0000-0000-0000-000000000000';
@@ -10,7 +13,7 @@ class DalmaruBot extends EventEmitter {
   constructor(name, record = () => {}) {
     super(); assert(BOT_NAMES.includes(name), 'Only the three approved fresh test accounts are allowed');
     this.name = name; this.record = record; this.sequence = 0; this.events = []; this.state = {};
-    this.requestId = BigInt(Date.now()); this.bot = null; this.task = null;
+    this.requestId = BigInt(Date.now()); this.bot = null; this.task = null; this.hazards = new Hazards();
   }
   event(type, data) {
     const event = { seq: ++this.sequence, time: new Date().toISOString(), bot: this.name, type, data };
@@ -33,8 +36,17 @@ class DalmaruBot extends EventEmitter {
   async connect() {
     assert(!this.bot, 'Already connected');
     this.state = {}; const after = this.sequence;
-    const bot = dependencies('mineflayer').createBot({ host: '127.0.0.1', port: 25569, username: this.name, auth: 'offline', version: false, respawn: false });
+    const bot = dependencies('mineflayer').createBot({ host: '127.0.0.1', port: PORT, username: this.name, auth: 'offline', version: false, respawn: false });
     this.bot = bot;
+    this.hazards = new Hazards();
+    bot.on('particle', particle => {
+      if (!['flame', 'smoke', 'soul_fire_flame'].includes(particle.name) || particle.count !== 1 ||
+          particle.offset.norm() > .001 || particle.movementSpeed !== 0 || !this.state.p4_brazier_hud?.bosses ||
+          Math.abs(particle.position.y - bot.entity?.position.y) > .5) return;
+      const before = this.hazards.groups.get(particle.name)?.started;
+      this.hazards.add(particle.name, particle.position, Date.now());
+      if (before !== this.hazards.groups.get(particle.name)?.started) this.event('telegraph_seen', { kind: particle.name, position: particle.position });
+    });
     const { pathfinder, Movements } = dependencies('mineflayer-pathfinder');
     bot.loadPlugin(pathfinder);
     bot.on('spawn', () => {
@@ -88,8 +100,35 @@ class DalmaruBot extends EventEmitter {
     this.send(channel, c.join(c.vl(id), ...parts));
     return this.wait(response, data => data.requestId === id && predicate(data), after);
   }
-  list() { return this.request('character_list_request', [], 'character_list_response'); }
+  async list() {
+    await sleep(1100);
+    const response = await this.request('character_list_request', [], 'character_list_response');
+    assert(!response.status?.includes('요청이 너무 빠릅니다'), response.status);
+    return response;
+  }
   create() { return this.request('character_create_request', [c.vi(1), c.str(this.name)], 'character_create_response'); }
+  async guideCreate() {
+    assert.equal(this.name, BOT_NAMES[0], 'Fresh P1/P2 character belongs to bot A only');
+    const list = await this.list(), name = this.name + '_P2';
+    let character = list.characters.find(c => c.name === name && !c.pendingDeletion);
+    if (!character) {
+      const slot = [1, 2, 3].find(slot => !list.characters.some(c => c.slot === slot));
+      assert(slot, 'No free slot; never overwrite a fixture character');
+      const created = await this.request('character_create_request', [c.vi(slot), c.str(name)], 'character_create_response');
+      assert(created.accepted, created.status);
+      character = { id: created.id, name, slot };
+    }
+    this.guideCharacterId = character.id;
+    assert((await this.select(character.id)).accepted);
+    return character;
+  }
+  guideOperation(operation, body = {}) {
+    assert.equal(this.name, BOT_NAMES[0]);
+    assert(['reset_stats', 'accept_quest', 'refine_item', 'inherit_equipment', 'delete_character', 'restore_character', 'list_villages', 'open_village', 'quest_stage', 'invest_stat'].includes(operation));
+    if (['delete_character', 'restore_character'].includes(operation)) assert.equal(body.characterId, this.guideCharacterId);
+    else assert.equal(this.state.request_context.characterId, this.guideCharacterId, 'Never modify the combat fixture through guide tests');
+    return this.operation(operation, body);
+  }
   async select(id) {
     const after = this.sequence;
     const result = await this.request('character_select_request', [c.uuidVar(id)], 'character_select_response');
@@ -137,7 +176,7 @@ class DalmaruBot extends EventEmitter {
     return this.wait('p4_brazier_hud', data => !!data.result, after);
   }
   async operation(operation, body) {
-    assert(['claim_mail', 'invest_stat', 'select_profession', 'learn_skill', 'move_equipment', 'update_loadout', 'story_interact', 'story_report'].includes(operation), 'Unsupported journal operation');
+    assert(['claim_mail', 'invest_stat', 'select_profession', 'learn_skill', 'move_equipment', 'update_loadout', 'story_interact', 'story_report', 'reset_stats', 'accept_quest', 'refine_item', 'inherit_equipment', 'delete_character', 'restore_character', 'list_villages', 'open_village', 'quest_stage'].includes(operation), 'Unsupported journal operation');
     const context = this.state.request_context; assert(context, 'No active character context');
     const id = ++this.requestId, operationId = randomUUID(), after = this.sequence;
     this.send('operation_request', c.join(c.vl(id), c.uuid(operationId), c.vl(context.generation), c.uuid(context.characterId), c.str(operation, 64), c.str(JSON.stringify(body), 8192)));
@@ -192,6 +231,33 @@ class DalmaruBot extends EventEmitter {
     const result = await this.operation('update_loadout', { revision: Number(loadout.revision), slots: ['skill.warrior.sweep', 'skill.warrior.rising_strike', '', '', ''] });
     assert(committed(result), result.result);
     return this.request('loadout_request', [], 'loadout_response');
+  }
+  async waypointList() {
+    const context = this.state.request_context; assert(context);
+    await sleep(1100);
+    return this.request('waypoint_request', [c.uuidVar(context.characterId), c.str('list'), c.str('')], 'waypoint_response');
+  }
+  async verifySkillCap() {
+    assert.equal(this.name, BOT_NAMES[1]);
+    assert.equal(this.state.character_profile_response?.profile.profession, 'WARRIOR');
+    const loadout = await this.request('loadout_request', [], 'loadout_response');
+    assert(loadout.editable, 'Skill guide runs only after leaving the dungeon');
+    const ranks = await this.request('skill_ranks_request', [], 'skill_ranks_response');
+    const skillId = 'skill.warrior.sweep';
+    const initial = ranks.ranks.find(r => r.skill === skillId)?.rank || 0;
+    const before = this.state.character_profile_response.profile.skillPoints;
+    assert(before >= 5 - initial);
+    for (let rank = initial; rank < 5; rank++) {
+      const receipt = await this.operation('learn_skill', { skillId });
+      assert(committed(receipt), receipt.result);
+    }
+    const maximum = await this.request('skill_ranks_request', [], 'skill_ranks_response');
+    assert.equal(maximum.ranks.find(r => r.skill === skillId).rank, 5);
+    const capped = await this.operation('learn_skill', { skillId });
+    assert.equal(capped.state, 'rejected');
+    const after = this.state.character_profile_response.profile.skillPoints;
+    assert.equal(before - after, 5 - initial);
+    return { initial, maximum, before, after, capped };
   }
   skill(slot) {
     const loadout = this.state.loadout_response; assert(loadout, 'No loadout');
@@ -296,23 +362,90 @@ class DalmaruBot extends EventEmitter {
     return surface;
   }
   fieldFight() { assert.equal(this.name, BOT_NAMES[0]); return this.fight(true); }
-  fight(field = false) {
-    this.stop(); const initial = this.position(); assert(initial);
+  evadeTelegraph() {
+    const bot = this.bot, now = Date.now(), pos = bot.entity.position;
+    if (!this.hazards.active(now).length) return false;
+    const walkable = p => {
+      const point = pos.offset(p.x - pos.x, 0, p.z - pos.z);
+      const foot = bot.blockAt(point), head = bot.blockAt(point.offset(0, 1, 0)), ground = bot.blockAt(point.offset(0, -.5, 0));
+      return foot?.boundingBox === 'empty' && head?.boundingBox === 'empty' && ground?.boundingBox === 'block';
+    };
+    const goal = this.hazards.escape(pos, now, walkable);
+    bot.pathfinder.setGoal(null);
+    bot.clearControlStates();
+    if (goal) {
+      if (this.guarding) { this.send('guard_request', c.bool(false)); this.guarding = false; }
+      const point = pos.offset(goal.x - pos.x, 1.3, goal.z - pos.z);
+      bot.lookAt(point, true).catch(error => this.event('error', { message: error.message }));
+      bot.setControlState('forward', true);
+      bot.setControlState('sprint', true);
+      if (!this.evading) this.event('telegraph_evade', { from: this.position(), goal });
+      this.evading = true;
+      const imminent = this.hazards.active(now).some(g => now - g.started > 1150);
+      if (imminent && this.state.combat_state_response?.dodgeCharges > 0 && now - (this.lastHazardDodge || 0) > 900) {
+        this.dodge(0); this.lastHazardDodge = now;
+      }
+    } else if (this.evading) {
+      this.event('telegraph_safe', this.position()); this.evading = false;
+    }
+    return goal ? 'moving' : this.hazards.active(now).some(g => contains(g.poly, pos)) ? 'blocked' : 'safe';
+  }
+  eatIfNeeded() {
+    if (this.eating || this.bot.food >= 18 || this.bot.health >= 20 || Date.now() - (this.lastEat || 0) < 8000) return;
+    const food = this.bot.inventory.items().find(item => ['bread', 'cooked_beef', 'cooked_porkchop', 'baked_potato', 'cooked_chicken', 'apple', 'golden_apple'].includes(item.name));
+    if (!food) return;
+    this.lastEat = Date.now(); this.eating = true;
+    const held = this.bot.heldItem;
+    this.bot.equip(food, 'hand').then(() => this.bot.consume())
+      .then(() => this.event('food_consumed', { item: food.name }))
+      .catch(error => this.event('food_unavailable', { message: error.message }))
+      .finally(async () => { if (held && this.bot?.inventory.items().some(i => i.type === held.type)) await this.bot.equip(held, 'hand').catch(() => {}); this.eating = false; });
+  }
+  fight(field = false, origin) {
+    this.stop(); const initial = origin || this.position(); assert(initial);
+    assert(Math.hypot(initial.x - this.position().x, initial.z - this.position().z) <= 128);
     assert.notEqual(this.bot.game?.gameMode, 'spectator', 'A spectator cannot fight');
     this.send('combat_mode_request', c.bool(true));
-    let lastAttack = 0, pendingLook = false, targetId = null;
+    let lastAttack = 0, pendingLook = false, targetId = null, nextScan = 0;
     const { goals } = dependencies('mineflayer-pathfinder');
     // Attack only visible run husks/zombies inside the current run corridor.
     this.task = setInterval(() => {
       try {
       const bot = this.bot;
       if (!bot?.entity || bot.health <= 0) { this.stop(); return; }
+        const hazard = !field && this.evadeTelegraph();
+        if (hazard === 'moving' || hazard === 'blocked') { targetId = null; return; }
+        this.eatIfNeeded();
+        if (this.eating) return;
       const eye = bot.entity.position.offset(0, bot.entity.height, 0);
       const visible = e => { const d = e.position.offset(0, e.height * .7, 0).minus(eye); return !bot.world.raycast(eye, d.unit(), d.norm()); };
-      const target = bot.nearestEntity(e => (field ? ['zombie', 'husk', 'drowned', 'skeleton', 'spider', 'stray'] : ['husk', 'zombie']).includes(e.name) && Math.abs(e.position.y - initial.y) < (field ? 16 : 5) && Math.abs(e.position.x - initial.x) < (field ? 24 : 18) && Math.abs(e.position.z - initial.z) < (field ? 24 : 81));
+      const target = bot.nearestEntity(e => ['zombie', 'husk', 'drowned', 'skeleton', 'spider', 'stray', 'creeper', 'witch'].includes(e.name) && Math.abs(e.position.y - initial.y) < (field ? 16 : 5) && Math.abs(e.position.x - initial.x) < (field ? 24 : 8.6) && (field ? Math.abs(e.position.z - initial.z) < 24 : e.position.z > initial.z - 6 && e.position.z < initial.z + 75));
+      if (Date.now() >= nextScan) {
+        nextScan = Date.now() + 5000;
+        this.event('combat_scan', { position: this.position(), target: target && { name: target.name, position: target.position, visible: visible(target), height: target.height, distance: bot.entity.position.distanceTo(target.position) }, gate: bot.blockAt?.(new (dependencies('vec3').Vec3)(Math.floor(initial.x), Math.floor(initial.y), Math.floor(initial.z) + 45))?.name });
+      }
       if (!target) { bot.pathfinder.setGoal(null); targetId = null; bot.clearControlStates(); return; }
-      if (target.id !== targetId) { bot.pathfinder.setGoal(new goals.GoalFollow(target, 2), true); targetId = target.id; }
+        const followRange = visible(target) ? 1 : 0;
+        const gate = !field && !visible(target) && [27, 45, 64].find(offset => {
+          const z = Math.floor(initial.z) + offset;
+          return bot.entity.position.z < z + 1 && target.position.z > z + .5 && bot.blockAt?.(new (dependencies('vec3').Vec3)(Math.floor(initial.x), Math.floor(initial.y), z))?.name === 'air';
+        });
+        const followKey = gate ? `gate:${gate}` : `${target.id}:${followRange}`;
+        if (!hazard && followKey !== targetId) {
+          // The goal must cross the open centre; a mob beside iron bars can occupy an unwalkable goal block.
+          bot.pathfinder.setGoal(gate ? new goals.GoalBlock(Math.floor(initial.x), Math.floor(initial.y), Math.floor(initial.z) + gate + 2) : new goals.GoalFollow(target, followRange), !gate);
+          targetId = followKey;
+        }
       const distance = bot.entity.position.distanceTo(target.position);
+        if (hazard === 'safe') {
+          targetId = null;
+          const p = bot.entity.position, dx = target.position.x - p.x, dz = target.position.z - p.z, length = Math.hypot(dx, dz);
+          const next = { x: p.x + dx / Math.max(length, .01) * .7, z: p.z + dz / Math.max(length, .01) * .7 };
+          if (distance > 2.5 && !this.hazards.active(Date.now()).some(g => contains(g.poly, next))) {
+            bot.lookAt(target.position.offset(0, target.height * .7, 0), true).catch(error => this.event('error', { message: error.message }));
+            bot.setControlState('forward', true);
+          }
+        }
       if (distance < 3.1 && visible(target) && !pendingLook) {
         pendingLook = true;
         bot.lookAt(target.position.offset(0, target.height * 0.7, 0), true).catch(error => this.event('error', { message: error.message })).finally(() => { pendingLook = false; });
@@ -320,8 +453,9 @@ class DalmaruBot extends EventEmitter {
       const guard = Date.now() - lastAttack >= 250;
       if (guard !== this.guarding) { this.send('guard_request', c.bool(guard)); this.guarding = guard; }
       // Conservative for both 20-tick two-handed and 16-tick sword/shield fixtures.
-      const interval = this.state.character_profile_response?.profile.profession === 'WARRIOR' ? 1100 : 700;
-      if (distance < 3.1 && visible(target) && Date.now() - lastAttack >= interval) { this.send('guard_request', c.bool(false)); this.guarding = false; bot.attack(target); lastAttack = Date.now(); }
+          // Approved B/C fixtures use 16-tick swords; retain one tick of network margin.
+          const interval = this.name === BOT_NAMES[0] ? 1050 : 850;
+        if (distance < 3.1 && visible(target) && Date.now() - lastAttack >= interval) { this.send('guard_request', c.bool(false)); this.guarding = false; bot.attack(target); this.event('attack_attempt', { targetId: target.id, metadata: target.metadata, weapon: bot.heldItem?.name, distance }); lastAttack = Date.now(); }
       } catch (error) { this.stop(); this.event('error', { message: error.message }); }
     }, 100);
     this.event('fight_started', initial);

@@ -14,10 +14,15 @@ import uuid
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SERVER = ROOT.parent / "p4-playtest" / "server"
-EVIDENCE = HERE / "evidence"
+SERVER = Path(os.environ.get("MDF_BOT_SERVER", str(ROOT.parent / "p4-playtest" / "server"))).resolve()
+EVIDENCE = Path(os.environ.get("MDF_BOT_EVIDENCE", str(HERE / "evidence"))).resolve()
+PORT = int(os.environ.get("MDF_BOT_PORT", "25569"))
 NAMES = [f"P4Bot{x}_1020" for x in "ABC"]
-DATABASE = "oscar_p4_playtest"
+DATABASE = os.environ.get("MDF_BOT_DATABASE", "oscar_p4_playtest")
+assert (PORT, DATABASE, SERVER.parent.name) in (
+    (25569, "oscar_p4_playtest", "p4-playtest"),
+    (25571, "oscar_p4_playtest_b", "p4-playtest-b"),
+), "Only approved P4 test instances"
 
 
 def now():
@@ -30,7 +35,7 @@ def write_json(path, value):
 
 def preflight():
     assert (ROOT / "server-project").is_dir()
-    assert SERVER.is_dir() and SERVER.parent.name == "p4-playtest"
+    assert SERVER.is_dir() and SERVER.parent.name in ("p4-playtest", "p4-playtest-b")
     properties = {}
     for line in (SERVER / "server.properties").read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.startswith("#"):
@@ -39,7 +44,7 @@ def preflight():
     assert properties.get("server-port") == "25569", "Unexpected server port"
     assert properties.get("online-mode") == "false", "Unexpected authentication mode; do not change it"
     with socket.socket() as sock:
-        assert sock.connect_ex(("127.0.0.1", 25569)) != 0, "P4 port already in use; refusing to adopt or stop another process"
+        assert sock.connect_ex(("127.0.0.1", PORT)) != 0, "P4 port already in use; refusing to adopt or stop another process"
 
 
 @contextlib.contextmanager
@@ -293,8 +298,9 @@ def run(mode):
     result = {"started": now(), "mode": mode, "database": DATABASE, "server_jar_sha256": hashlib.sha256((SERVER / "mods/dalmaru-0.1.0.jar").read_bytes()).hexdigest()}
     try:
         with (EVIDENCE / f"server-{mode}.log").open("w", encoding="utf-8") as log:
-            server = subprocess.Popen(["java", "-Xmx2G", "-jar", "fabric-server-launch.jar", "nogui"], cwd=SERVER, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            server = subprocess.Popen(["java", "-Xmx2G", "-jar", "fabric-server-launch.jar", "--port", str(PORT), "nogui"], cwd=SERVER, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             result["server_pid"] = server.pid
+            write_json(EVIDENCE / f"processes-{mode}.json", result)
             for _ in range(120):
                 if server.poll() is not None:
                     raise RuntimeError("P4 server exited during startup; inspect the P4 log")
@@ -305,7 +311,8 @@ def run(mode):
                 raise RuntimeError("P4 server startup timeout")
             client = subprocess.Popen([shutil.which("node"), str(HERE / "scenario.cjs"), mode], cwd=HERE, env=env)
             result["client_pid"] = client.pid
-            code = client.wait(timeout=27 * 60)
+            write_json(EVIDENCE / f"processes-{mode}.json", result)
+            code = client.wait(timeout=47 * 60)
             if code:
                 raise RuntimeError(f"Bot scenario failed with code {code}; see evidence, do not patch server")
     finally:
@@ -326,7 +333,7 @@ def run(mode):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("phase", choices=["backup", "enroll", "fixture", "profession-fixture", "fix-offhand", "shield-fixture", "play", "solo", "duo", "controls", "votes", "profession", "mailbox"])
+    parser.add_argument("phase", choices=["backup", "enroll", "fixture", "profession-fixture", "fix-offhand", "shield-fixture", "play", "solo", "duo", "controls", "votes", "profession", "mailbox", "focus-solo", "focus-votes", "p1p2", "guide-checks"])
     args = parser.parse_args()
     EVIDENCE.mkdir(exist_ok=True)
     if args.phase != "mailbox":

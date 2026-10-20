@@ -5,6 +5,10 @@ const path = require('node:path');
 const c = require('./codec.cjs');
 const { DalmaruBot, committed } = require('./bot.cjs');
 const A = '80000000-0000-0000-ffff-ffffffffffff';
+test('waypoint list follows protocol34 split VarLong UUID and string collection', () => {
+  const packet = c.join(c.vl(7), c.uuidVar(A), c.str('known'), c.vi(1), c.str('taepyeong'));
+  assert.deepEqual(c.decode('waypoint_response', packet), { requestId: 7n, characterId: A, status: 'known', waypoints: ['taepyeong'] });
+});
 test('Java-compatible signed VarInt/VarLong golden byte sequences', () => {
   assert.equal(c.vi(34).toString('hex'), '22');
   assert.equal(c.vi(-1).toString('hex'), 'ffffffff0f');
@@ -94,6 +98,8 @@ test('normal Lv15 stat allocation uses 70 single-point requests and resumes safe
 test('combat tick uses real Vec3 raycast direction and catches callback errors', async () => {
   const { Vec3 } = require('./dependencies.cjs')('vec3');
   const bot = new DalmaruBot('P4BotA_1020'); let hits = 0;
+  // Continuous distant telegraphs must not disable attacks from a safe position.
+  for (const p of [{ x: 20, z: 20 }, { x: 22, z: 20 }, { x: 22, z: 22 }, { x: 20, z: 22 }]) bot.hazards.add('flame', p, Date.now());
   const target = { id: 1, name: 'husk', position: new Vec3(2, 101, 0), height: 1.8 };
   bot.bot = { entity: { position: new Vec3(0, 101, 0), height: 1.8 }, health: 40,
     clearControlStates() {}, setControlState() {}, nearestEntity: predicate => predicate(target) ? target : null,
@@ -110,4 +116,21 @@ test('walking sends boolean controls when collision flags are absent', async () 
     setControlState(key, value) { assert.equal(typeof value, 'boolean'); if (key === 'forward') this.entity.position.x = 2; } };
   await bot.move(2, 0, 1000);
   assert.equal(bot.state.arrived.x, 2);
+});
+
+test('combat crosses the open gate centre when a mob goal occupies iron bars', async () => {
+  const { Vec3 } = require('./dependencies.cjs')('vec3');
+  const bot = new DalmaruBot('P4BotB_1020');
+  const target = { id: 1, position: new Vec3(-3.3, 101, 45.86), height: 1.95 };
+  const goals = [];
+  bot.bot = { entity: { position: new Vec3(-3, 101, 45.1), height: 1.8 }, health: 40,
+    world: { raycast: () => ({ name: 'iron_bars' }) }, blockAt: () => ({ name: 'air' }),
+    nearestEntity: () => target, pathfinder: { setGoal(goal) { if (goal) goals.push(goal); } },
+    clearControlStates() {}, setControlState() {}, lookAt: async () => {}, attack() { assert.fail('Cannot attack through iron bars'); } };
+  bot.send = () => {};
+  bot.fight(false, { x: .5, y: 101, z: .5 });
+  await new Promise(resolve => setTimeout(resolve, 150)); bot.stop();
+  assert(!bot.state.error);
+  assert.equal(goals[0].constructor.name, 'GoalBlock');
+  assert.equal(goals[0].x, 0); assert.equal(goals[0].z, 47);
 });
