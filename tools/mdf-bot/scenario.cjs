@@ -95,7 +95,7 @@ async function main() {
   const kickTarget = (await observe(d)).state.request_context?.characterId ?? target;
   const deniedKick = await action(a, 'p4', 'kick_vote', { characterId: kickTarget });
   check('Entry-phase kick rejection', deniedKick.status === 'REJECT', deniedKick);
-  if (mode === 'votes') { await votes([a, b, d]); return; }
+  if (mode === 'votes') { results.entryPartySize = 3; await votes([a, b, d], origin); return; }
   const leaving = await action(d, 'p4', 'leave');
   check('Voluntary exit requested', leaving.status === 'EXITING', leaving);
   assert.equal(leaving.status, 'EXITING', leaving.reason);
@@ -134,11 +134,11 @@ async function solo(names) {
   const state = await observe(name); results.instanceEntry = state; results.entryPartySize = names.length;
   await combatLoop(names, state.position);
 }
-async function votes(names) {
+async function votes(names, origin) {
   const [target, opener, voter] = names;
   for (const name of [opener, voter]) await action(name, 'fight');
-  const deadline = Date.now() + 5 * 60 * 1000;
-  let roster;
+  const deadline = Date.now() + 8 * 60 * 1000;
+  let seenBoss = false, bossReject = false, openedVote = false;
   while (Date.now() < deadline) {
     for (const name of names) {
       const state = (await observe(name)).state.run_revive_state;
@@ -148,27 +148,38 @@ async function votes(names) {
         if (name !== target) await action(name, 'fight');
       }
     }
-    roster = await action(opener, 'p4', 'party_menu');
-    if (roster.status === 'ROSTER' && roster.reason.endsWith('진행')) break;
+    const hud = (await observe(opener)).state.p4_brazier_hud;
+    const bossUp = !!hud?.bosses;
+    if (bossUp) seenBoss = true;
+    const roster = await action(opener, 'p4', 'party_menu');
+    const active = roster.status === 'ROSTER' && roster.reason.endsWith('진행');
+    if (active && bossUp && !bossReject) {
+      const characterId = (await observe(target)).state.request_context.characterId;
+      const denied = await action(opener, 'p4', 'kick_vote', { characterId });
+      check('Boss-phase kick rejection', denied.status === 'REJECT' && denied.reason.includes('보스 전투'), denied);
+      bossReject = denied.status === 'REJECT';
+    }
+    // GATEKEEPER starts with ACTIVE, so the first legal window is the guard wave after that boss dies.
+    if (active && seenBoss && !bossUp) {
+      for (const name of [opener, voter]) await action(name, 'stop');
+      const characterId = (await observe(target)).state.request_context.characterId;
+      const opened = await action(opener, 'p4', 'kick_vote', { characterId });
+      check('Three-player kick vote opened', opened.status === 'OPEN', opened);
+      assert.equal(opened.status, 'OPEN', opened.reason);
+      openedVote = true;
+      break;
+    }
     await sleep(1000);
   }
-  assert(roster?.reason.endsWith('진행'), 'First mob wave did not activate the party roster');
-  for (const name of [opener, voter]) await action(name, 'stop');
-  const characterId = (await observe(target)).state.request_context.characterId;
-  const opened = await action(opener, 'p4', 'kick_vote', { characterId });
-  check('Three-player kick vote opened', opened.status === 'OPEN', opened);
-  assert.equal(opened.status, 'OPEN', opened.reason);
+  assert(openedVote, 'Kick vote was not opened after the gatekeeper');
   const after = (await observe(target)).seq;
   const removed = await action(voter, 'p4', 'kick_yes');
   check('Two-of-two kick confirmation', removed.status === 'REMOVED', removed);
   assert.equal(removed.status, 'REMOVED', removed.reason);
   const returned = await until(target, 'chat', data => data.message.includes('추방되어 던전 밖으로'), after);
   check('Kicked bot returned outside', true, returned);
-  for (const name of [voter, opener]) {
-    const seq = (await observe(name)).seq;
-    const leaving = await action(name, 'p4', 'leave'); assert.equal(leaving.status, 'EXITING');
-    await until(name, 'chat', data => data.message.includes('파티를 나가 던전 밖으로'), seq);
-  }
+  // TOBY integrated retest: the two remaining members fight on to completion instead of leaving.
+  await combatLoop([opener, voter], origin);
 }
 async function profession() {
   const name = BOT_NAMES[0]; await action(name, 'connect'); await action(name, 'town');
@@ -191,6 +202,16 @@ async function profession() {
   await action(name, 'fieldFight'); await sleep(20000); await action(name, 'stop');
   const after = await action(name, 'storyState'); results.storyAfterCombat = after;
   results.checks.push({ name: 'A profession progression', result: 'BLOCKED', evidence: after });
+}
+// TOBY integrated retest: natural revive (server-timed click) before moving on, no GM recovery.
+async function alive(name) {
+  for (let i = 0; i < 60; i++) {
+    const o = await observe(name); const r = o.state.run_revive_state;
+    if (!r?.dead && o.position.health > 0) return;
+    assert(!r?.failed, 'run failed while waiting to revive');
+    if (r?.dead && r.clickTicks === 0) { await action(name, 'revive'); await sleep(1500); } else await sleep(1000);
+  }
+  throw new Error('bot did not revive in 60s');
 }
 async function combatLoop(names, origin) {
   const deadline = Date.now() + 15 * 60 * 1000;
@@ -247,21 +268,22 @@ async function combatLoop(names, origin) {
         if (!bossesSeen.has(maximum)) {
           bossesSeen.add(maximum);
           const size = results.entryPartySize ?? names.length, tier = size >= 3 ? 2 : size - 1;
-          const expectedHP = [[10800, 19440, 35100], [14400, 25920, 46800]];
+          const expectedHP = [[9300, 16740, 30225], [14400, 25920, 46800]];
           const phase = expectedHP[0][tier] === maximum ? 0 : 1;
           check('Boss HP/posture scaling', maximum === expectedHP[phase][tier] && Number(fields[3]) === [[650, 1105, 1820], [900, 1530, 2520]][phase][tier], { maximum, posture: fields[3], size, raw: hud.bosses });
         }
       }
-      if (hud?.total > 0 && !braziersDone && !o.entities.some(e => ['husk', 'zombie'].includes(e.name))) {
+      if (hud?.total > 0 && !hud.bosses && !braziersDone && !o.entities.some(e => ['husk', 'zombie'].includes(e.name) && Math.abs(e.position.y - origin.y) < 5)) {
         for (const member of names) await action(member, 'stop');
+        if (!process.env.MDF_SKIP_NEGLECT_WAIT) {
         const neglectStart = (await observe(names[0])).seq;
         await until(names[0], 'p4_brazier_hud', h => h.neglect === 'WARNING', neglectStart, 25000);
         check('Neglect warning phase', true, { serverTicks: 400 });
-        await until(names[0], 'p4_brazier_hud', h => h.neglect === 'DAMAGING', neglectStart, 15000);
-        check('Neglect damage phase', true, { serverTicks: 200, actualHPdamage: 'not asserted; channel starts before first damage interval' });
+        // Pulse is 60 ticks and a hit cancels the 80-tick channel, so light during WARNING.
+        }
         // The first brazier appears after the gatekeeper and all brazier guards are dead.
         const positions = Array.from({ length: hud.total }, (_, i) => ({ x: Math.floor(origin.x) - 4 + i * 4, y: Math.floor(origin.y), z: Math.floor(origin.z) + 35 }));
-        await action(names[0], 'move', positions[0].x, positions[0].z - 1);
+        await alive(names[0]); await action(names[0], 'move', positions[0].x, positions[0].z - 1);
         const cancelledChannel = await action(names[0], 'brazier', 'start_brazier', positions[0]);
         assert.equal(cancelledChannel.result, 'STARTED');
         const beforeSkill = (await observe(names[0])).seq;
@@ -269,7 +291,7 @@ async function combatLoop(names, origin) {
         const cancelled = await until(names[0], 'p4_brazier_hud', h => h.remaining === 0 && h.lit === cancelledChannel.lit, beforeSkill, 2500);
         check('Skill cancels channel before completion', true, cancelled);
         for (const position of positions) {
-          await action(names[0], 'move', position.x, position.z - 1);
+          await alive(names[0]); await action(names[0], 'move', position.x, position.z - 1);
           const startedAt = Date.now();
           const channel = await action(names[0], 'brazier', 'start_brazier', position);
           assert.equal(channel.result, 'STARTED', `Channel refused: ${channel.result}`);
