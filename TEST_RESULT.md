@@ -1200,3 +1200,9 @@
 ## P4 최종 통합 (2026-10-18, Toby)
 - 커밋 911554a(작업트리 깨끗), oscar_p3_fixture, 잠금 단일 전체 회귀 exit 0, 약 221초. FAIL 0, RunRespawnMixin PASS, p1_integration_smoke.ps1 PASS, verifyP4PlayAccess 포함 전부 PASS. 로그 hive/research/MDF_P4_INTEGRATION_TOBY_regression.log.
 - 미실행: 실제 서버/클라이언트 화면, 던전 입장, 사람 7항목.
+
+## mdf-bot (2026-10-20, Oscar)
+- Node14/Python3 PASS. MCP 실제 stdio·계정/대상 제한·wire/요청 상관·점당 투자·fixture 범위 검사. 제품 빌드/전체 회귀 미실행.
+- 실제 25569/oscar_p4_playtest만: 생성/선택·1/2/3인 READY/ACTIVE·3분 내 재접속·자진 이탈·자연 사망/5초 후 클릭 부활·2인 철문수장 최대치 확인. controls/solo/duo 전체 FAIL, 부분 PASS와 미실행은 상세 보고서에 분리.
+- A 실제 이야기100XP 후 마을 보행 차단. B/C만 승인 fallback+양손 보조칸 fixture 교정, A 불변 비교. 전체 백업 선행·원본 SQL 보존.
+- 완주/화로/보상 우편/수련/투표 성공 미검증. 자기 서버 exit0·봇 종료, 25569 리스너0 확인. 다른 에이전트 잠금 미수정.

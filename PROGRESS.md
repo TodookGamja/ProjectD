@@ -706,3 +706,8 @@
 ## P4 최종 통합 (2026-10-18, Toby)
 - 3c06abe 낡은 검사 4개 삭제. 911554a grok/mdf-p4 043f5c2 merge(충돌 0, 그록 파일 손수정 없음) + verifyP4PlayAccess 등록. 프로토콜 34 한 곳, V001~V042(V036 비움).
 - 상세: hive/research/MDF_P4_INTEGRATION_TOBY.md. 크리드 g448 결과 미수신. 서버/클라이언트 실행·던전 입장·사람 7항목 미실행. push 없음.
+
+## mdf-bot (2026-10-20, Oscar)
+- oscar/mdf-bot: tools/mdf-bot 전용 protocol34 MCP 봇·정상 입력 시나리오·P4 DB 백업/fixture/잠금/종료 구현. 제품 코드 변경 없음.
+- PARTIAL: 1/2/3인 입장·재접속·이탈·부활, 2인 철문수장 HP19440/자세1105 확인. 1인 부활 후 정지·F6 마을 초대 거절·상태 문구 손상 보고. 완주 실패, 화로/완주 우편/수련 미검증.
+- tools/mdf-bot/PLAYTEST_RESULT.md(공유본 hive/research/MDF_P4_BOT_PLAYTEST.md), 화면 전용15분 체크리스트, 승인 fixture SQL·선별 증거 포함. Pam 리뷰 요청 예정, push 없음.

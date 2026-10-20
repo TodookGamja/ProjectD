@@ -1,0 +1,7 @@
+{
+  "name": "dalmaru-p4-test-bot",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "test": "node --test *.test.cjs", "mcp": "node mcp.cjs" },
+  "dependencies": { "mineflayer": "4.39.0", "mineflayer-pathfinder": "2.4.5", "@modelcontextprotocol/sdk": "1.32.1" }
+}
