@@ -1,6 +1,5 @@
 """P4-only backup/fixture/session runner. Never call before the app restart approval."""
 import argparse
-import contextlib
 import datetime as dt
 import hashlib
 import json
@@ -45,27 +44,6 @@ def preflight():
     assert properties.get("online-mode") == "false", "Unexpected authentication mode; do not change it"
     with socket.socket() as sock:
         assert sock.connect_ex(("127.0.0.1", PORT)) != 0, "P4 port already in use; refusing to adopt or stop another process"
-
-
-@contextlib.contextmanager
-def lock():
-    hive = Path(os.environ["HIVE_ROOT"])
-    file = hive / "locks" / "p3_full_regression.lock"
-    inherited = os.environ.get("MDF_BOT_LOCK_TOKEN")
-    if inherited:
-        assert json.loads(file.read_text(encoding="utf-8")).get("token") == inherited
-        yield
-        return
-    token = str(uuid.uuid4())
-    with file.open("x", encoding="utf-8") as stream:
-        json.dump({"owner": "oscar-mdf-bot", "token": token, "started": now()}, stream)
-    try:
-        os.environ["MDF_BOT_LOCK_TOKEN"] = token
-        yield
-    finally:
-        os.environ.pop("MDF_BOT_LOCK_TOKEN", None)
-        if file.exists() and json.loads(file.read_text(encoding="utf-8")).get("token") == token:
-            file.unlink()
 
 
 def pg(tool, args, sql=None):
@@ -338,22 +316,21 @@ def main():
     EVIDENCE.mkdir(exist_ok=True)
     if args.phase != "mailbox":
         preflight()
-    with lock():
-        if args.phase == "mailbox":
-            print(json.dumps(mailbox()))
-            return
-        elif args.phase == "backup":
-            backup()
-        elif args.phase == "fixture":
-            fixture()
-        elif args.phase == "profession-fixture":
-            profession_fixture()
-        elif args.phase == "fix-offhand":
-            fix_offhand()
-        elif args.phase == "shield-fixture":
-            shield_fixture()
-        else:
-            run(args.phase)
+    if args.phase == "mailbox":
+        print(json.dumps(mailbox()))
+        return
+    elif args.phase == "backup":
+        backup()
+    elif args.phase == "fixture":
+        fixture()
+    elif args.phase == "profession-fixture":
+        profession_fixture()
+    elif args.phase == "fix-offhand":
+        fix_offhand()
+    elif args.phase == "shield-fixture":
+        shield_fixture()
+    else:
+        run(args.phase)
     print(f"{args.phase}: finished (P4 only)")
 
 

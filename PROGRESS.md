@@ -804,3 +804,6 @@
 - P1/P2 정상 API 검증 결과와 미검증 양성 경로는 tools/mdf-bot/P1P2_PLAYTEST_RESULT.md. 화면 항목만 총5분.
 
 - 2026-12-18 p7 병합(toby/mdf17, grok/mdf-p3-duo) 후 회귀 PASS. oscar/mdf-p5-s14는 p6-small에 동일 패치(9480909)가 있어 미병합. 미커밋.
+
+## MDF-21 봇 검증 계속
+- 봇 실행/병렬 준비에서 fixture 전체 회귀 락 사용 제거. 25569 플레이는 회귀와 독립 실행.

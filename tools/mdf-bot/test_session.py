@@ -11,6 +11,16 @@ from session import fixture_sql, profession_fixture_sql, ROOT, NAMES
 
 
 class FixtureSafety(unittest.TestCase):
+    def test_bot_mailbox_does_not_acquire_or_change_fixture_regression_lock(self):
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            hive = Path(tmp); (hive / 'locks').mkdir()
+            lock = hive / 'locks/p3_full_regression.lock'
+            original = b'{"owner":"grok","token":"other-fixture-run"}'
+            lock.write_bytes(original)
+            with patch.dict('os.environ', {'HIVE_ROOT': str(hive)}), patch.object(session, 'EVIDENCE', hive), patch.object(session, 'mailbox', return_value=[]), patch('sys.argv', ['session.py', 'mailbox']), patch('sys.stdout', new_callable=io.StringIO):
+                session.main()
+            self.assertEqual(lock.read_bytes(), original)
     def test_exact_three_fresh_accounts_and_normal_level_formula(self):
         enrollment = {name: {"characterId": str(uuid.UUID(int=i + 1))} for i, name in enumerate(NAMES)}
         sql = fixture_sql(enrollment, "2026-10-20T00:21:06+00:00")

@@ -1304,3 +1304,7 @@
 ## MDF-23 봇 검증 최종 (2026-10-20)
 - Node24/24, Python4/4 PASS. solo COMPLETED/우편2 claimed_at 확인; 3인 투표 OPEN/REMOVED PASS.
 - P1/P2 r2 원본 7 PASS/2 봇 기대값 FAIL 보존, 후속 guide-checks3 PASS. 상위 이야기/전직/귀환 등 미실행 경로를 PASS로 계산하지 않음.
+
+
+## MDF-21 회귀 락 분리
+- Python5/5 PASS. 다른 소유자의 회귀 락이 존재해도 봇 우편 조회가 락 내용을 바꾸지 않는 검사 추가.
