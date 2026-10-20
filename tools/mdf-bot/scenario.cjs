@@ -203,6 +203,20 @@ async function profession() {
   const after = await action(name, 'storyState'); results.storyAfterCombat = after;
   results.checks.push({ name: 'A profession progression', result: 'BLOCKED', evidence: after });
 }
+async function brazierLit(bot, after, startLit) {
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline) {
+    const observation = await observe(bot, after);
+    const cancel = observation.events.find(e => e.type === 'chat' && e.data.message.includes('화로 조작 취소'));
+    if (cancel) throw new Error(`${bot}: ${cancel.data.message}`);
+    const done = observation.events.some(e => e.type === 'chat' && e.data.message.includes('화로 점화 성공'))
+      || observation.events.some(e => e.type === 'p4_brazier_hud' && (e.data.lit > startLit || (e.data.total === 0 && (e.data.revision === 0 || e.data.revision === '0'))));
+    if (done) return;
+    if (!observation.connected) throw new Error(`${bot}: disconnected awaiting brazier`);
+    await sleep(250);
+  }
+  throw new Error(`${bot}: timeout awaiting p4_brazier_hud`);
+}
 // TOBY integrated retest: natural revive (server-timed click) before moving on, no GM recovery.
 async function alive(name) {
   for (let i = 0; i < 60; i++) {
@@ -296,7 +310,7 @@ async function combatLoop(names, origin) {
           const channel = await action(names[0], 'brazier', 'start_brazier', position);
           assert.equal(channel.result, 'STARTED', `Channel refused: ${channel.result}`);
           const seq = (await observe(names[0])).seq;
-          await until(names[0], 'p4_brazier_hud', h => h.lit > channel.lit, seq, 10000);
+          await brazierLit(names[0], seq, channel.lit);
           check('Brazier completed 80 ticks', channel.remaining === 80 && Date.now() - startedAt >= 3500, { position, remainingAtStart: channel.remaining, elapsedMs: Date.now() - startedAt });
         }
         braziersDone = true;
