@@ -780,3 +780,7 @@
 ## MDF-22 런 귀환 회복
 - 빵 판매안 취소. 완주/실패/이탈과 미처리 귀환에서 공통 RunExitRecovery로 최대 체력·허기·포만감 회복.
 - 집중 회귀 PASS. 전체 75개 중 74개 PASS, 기존 런 하네스의 회복 함수 의존성 누락 1개 수정 후 재검사 PASS. 배포 JAR 부팅 PASS(25575/복사 DB), 자체 서버 종료·락 반환 확인. 상점/보스/마이그레이션/통신 규약 변경 없음.
+
+- 2026-12-18 통합 기준 브랜치 oscar/mdf-p7-integration 생성(grok/mdf-p6-small 기준, 작업 트리 .worktrees/p7-main). AGENTS.md 정정, docs/IMPLEMENTATION_STATUS.md 추가. 빌드·시험·commit·push 없음.
+
+- 2026-12-18 p7 기준선 회귀 PASS(fixture DB, FAIL 0). 실기 QA는 미수행. 상세 TEST_RESULT.md.

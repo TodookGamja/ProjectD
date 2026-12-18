@@ -26,3 +26,7 @@ node_modules/
 # Keep build outputs and displaced JARs outside commits.
 /tools/autoplay/deps/
 /tools/autoplay/displaced/
+
+graphify-out/
+.serena/
+mdf8_diff.patch

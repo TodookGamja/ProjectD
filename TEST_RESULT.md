@@ -1,5 +1,8 @@
 # 검증 결과
 
+- 2026-12-18 p7 기준선 회귀(`oscar/mdf-p7-integration`, 기준 5152a04): `tools/p1_regression.ps1`을 `DALMARU_DB_NAME=oscar_p3_fixture`로 실행, exit 0. verify 과제와 `p1_integration_smoke.ps1` 모두 PASS, FAIL 0. 잠금 획득·반환. 운영 DB ProjectD·main·실제 게임 미사용.
+
+
 - 2026-10-22 시작 검 장착: `verifyStarterSupply` PASS(레벨 1 장착, 1회 지급, 예전 `sword_shield.10`은 유지). `verifyContentCatalog` PASS. `verifyGrowthRewardGrant`, `verifyStoryQuestCurve`, `verifyStoryInvestigationLink` PASS. 전체 회귀는 이 기록 다음이다.
 
 - 2026-10-22 시작 무기·낮 몹: `verifyStarterSupply` PASS(검·방패 1개, 재생성·재지급 없음). `verifyGrowthRewardGrant` PASS(직업 키트는 이미 가진 검·방패를 또 넣지 않음). `verifyStoryQuestCurve` PASS(키트 실패 시 시작 장비 2개만 남음). `verifyStoryInvestigationLink` PASS. `verifyP6DayFieldSpawn` PASS(중심·반경 18 금지, 19 허용, 다른 마을 금지, 밤·지하·마을 안은 열지 않음). `oscar_p3_fixture` 잠금 전체 회귀 102개와 JAR 격리 부팅 스모크 PASS, FAIL 0, exit 0, LOCK_RELEASED. 벽시계 약 561초. 봇 실기는 이 기록 다음이다. 25576·25577은 유지했다.
