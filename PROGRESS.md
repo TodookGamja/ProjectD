@@ -57,6 +57,10 @@
 2026-10-20: F7 계승 후보는 가방 장비만 고른다. 장착 장비는 회색 버튼과 "장착 해제 후 계승할 수 있습니다." 장비 목록은 가방을 포함하고, 전투 수치는 장착 장비만 읽는다. 브랜치 `grok/mdf-p3-inherit-ui`. 계승 저널 검사는 통과했다. 전체 회귀는 Oscar의 `p3_full_regression.lock`(06:56Z, 25569 솔로)이 40분을 넘겨 시작하지 못했고 락은 지우지 않았다. 25572 복사 서버에서 가방 검 계승과 장착 원본 거절은 PASS. push 없음.
 
 2026-10-20: 다인 보스 엔진 체력은 RPG 비율로 1024 안에 둔다. 권위 있는 체력은 RPG다. 플레이어 `maximumHealth`는 1024 초과를 그대로 거부한다. 브랜치 `grok/mdf-p4-bosshp` `e62da6c`. 3인 철문수장 생성은 서버가 죽지 않았고 HUD는 30225에서 내려갔다. 처치와 추방 OPEN/REMOVED는 봇이 보스를 못 잡아 미확인.
+## 2026-10-20 MDF-23 봇 전투 보강 (진행 중)
+- tools/mdf-bot만 수정: 서버 입자 예고 범위 회피·안전 영역 공격 유지, 기존 검방패 공격 주기 보정, 실제 인벤토리 음식 사용, 45분 제한과 분리된 시험 포트/DB 증거.
+- 화로 이동은 열린 철문 중앙을 경유한다. 3인 추방 시험은 전직 미완료 A를 정상 이동으로 입구에 대기시키고 B/C가 전투한다.
+- P4 남은 솔로 완주/우편 및 3인 OPEN/REMOVED 시험 진행 중. P1/P2는 기존 fixture를 보존하는 새 A 캐릭터 검증 경로만 준비했으며 아직 실행하지 않았다.
 
 2026-09-28: CTP-001의 1인 최소 루프를 구현했다. 폐봉수대는 철문수장 방·화로 구역·원혼봉수장 방·보상 구역의 실제 블록 구조와 단계별 철문을 생성한다. 철문수장과 원혼봉수장은 장비·이름·체력·단계별 공격을 갖는 바닐라 좀비 기반 보스이며, 최종 처치 뒤 보상 상자를 연다. 실제 인게임 동선·패턴·보상 상호작용 확인은 남았다.
 
@@ -784,3 +788,17 @@
 - 2026-12-18 통합 기준 브랜치 oscar/mdf-p7-integration 생성(grok/mdf-p6-small 기준, 작업 트리 .worktrees/p7-main). AGENTS.md 정정, docs/IMPLEMENTATION_STATUS.md 추가. 빌드·시험·commit·push 없음.
 
 - 2026-12-18 p7 기준선 회귀 PASS(fixture DB, FAIL 0). 실기 QA는 미수행. 상세 TEST_RESULT.md.
+## mdf-bot (2026-10-20, Oscar)
+- oscar/mdf-bot: tools/mdf-bot 전용 protocol34 MCP 봇·정상 입력 시나리오·P4 DB 백업/fixture/잠금/종료 구현. 제품 코드 변경 없음.
+- PARTIAL: 1/2/3인 입장·재접속·이탈·부활, 2인 철문수장 HP19440/자세1105 확인. 1인 부활 후 정지·F6 마을 초대 거절·상태 문구 손상 보고. 완주 실패, 화로/완주 우편/수련 미검증.
+- tools/mdf-bot/PLAYTEST_RESULT.md(공유본 hive/research/MDF_P4_BOT_PLAYTEST.md), 화면 전용15분 체크리스트, 승인 fixture SQL·선별 증거 포함. Pam 리뷰 요청 예정, push 없음.
+
+## mdf-bot 수정본 재시험 (2026-10-20, Oscar)
+- god 승인 5194c59를 새 detached .worktrees/p4fix-build에서 build -x test 성공, 25569 JAR만 교체. 서버 제품 코드 손수정 없음.
+- 솔로 부활 후 다음 무리·철문수장 진행 PASS. 검·방패 정상 Lv15 B/C fixture/감사 추가. 보행 collision 플래그 undefined 오류를 봇에서 교정.
+- PARTIAL 유지: 솔로/2인 완주 실패, 3인 투표는 첫 무리 전체 실패로 정족수 경로 미도달. 화로/우편/수련 미검증. 수정 전후 증거와 정상 회복·전투 한계를 보고서에 분리. god 경유 Pam 리뷰 요청.
+
+
+## MDF-23 봇 잔여 검증 (2026-10-20)
+- 솔로 완주·두 우편 수령, 3인 철문수장 뒤 추방 OPEN/REMOVED PASS. 제품/fixture 변경 없음.
+- P1/P2 정상 API 검증 결과와 미검증 양성 경로는 tools/mdf-bot/P1P2_PLAYTEST_RESULT.md. 화면 항목만 총5분.

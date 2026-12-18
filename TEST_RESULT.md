@@ -66,6 +66,10 @@
 - 2026-10-20 계승 화면: `verifyInheritanceJournal` 통과(`grok_p3_fixture`). 장착 원본은 `장착 해제 후 계승할 수 있습니다.` 전체 회귀는 `p3_full_regression.lock`이 40분을 넘어 시작하지 못했다. 25572에서 장착 원본 거절 PASS, 가방 검 계승 PASS(credit 0, 원본 삭제). JAR SHA256 `737F066D10006AD7C537CAFD187D4E2DCAD2151CE07EE838E528FB2A45862B9E`.
 
 - 2026-10-20 보스 체력 한도: `verifyBossEngineHealth`, `verifyBossPartyScaling`, `verifySoloCombatDefinitions` 통과. `grok_p3_fixture` 전체 회귀 75 PASS, FAIL 0 (`hive/research/MDF_P4_BOSSHP_GROK_regression.log`). `gradlew build -x test` 통과. JAR SHA256 `BE790E5175CC2FE6FA7C7AB7920C03848C8E87CD220750595CEE053D41B78B5A`. 3인 봇은 철문수장 30225/30225 생성·피해·자세를 봤고 서버는 죽지 않았다. 처치와 추방 OPEN/REMOVED는 미확인.
+## 2026-10-20 MDF-23 봇 집중 검사
+- Node 단위 검사 19/19 PASS: 실제 타격 호출, 연속 예고에서도 안전 영역 공격 유지, 입자 외곽선 안전 이동, 새 가이드 캐릭터/삭제 대상 제한 포함.
+- Python 안전 검사 4/4 PASS, bot/scenario 및 Python 문법 검사 PASS, git diff --check PASS.
+- 제품 코드·JAR·프로토콜·DB fixture 수치를 수정하지 않았다. 실플레이 결과는 완료 후 별도 기록한다(현재 진행 중).
 
 - 2026-09-28 CTP-001 컴파일: 통과. `compileJava compileClientJava --no-daemon`으로 폐봉수대 맵·보스·화로 전환 코드를 확인했다. 실제 Minecraft 조작 검증은 미실행이다.
 
@@ -1282,3 +1286,19 @@
 - verifyRunExitRecovery 집중 하네스 PASS: 완주/실패/이탈의 실제 회복 본문, 현재 최대 HP/비율, 허기, 재적용, 귀환 호출 연결.
 - 전체 fixture 회귀(oscar_p3_fixture): 75개 중 74개 PASS, verifyPremergeRuntime 하네스 컴파일 FAIL 1개. 신규 회복 함수 본문과 FoodData 대역 연결 후 해당 검사 재실행 PASS(BUILD SUCCESSFUL). 합산 75개 PASS이며, 전체 일괄 실행 종료값은 1로 보존.
 - 배포 JAR 부팅·RunRespawnMixin PASS(25575/oscar_p4_playtest_b). 자체 서버 종료, 25575 리스너 없음, 회귀 락 반환 확인. 첫 컴파일 실패(FoodData.setExhaustion API 부재)도 로그 보존. 실제 게임 종료 세 경로 조작은 미실행.
+## mdf-bot (2026-10-20, Oscar)
+- Node14/Python3 PASS. MCP 실제 stdio·계정/대상 제한·wire/요청 상관·점당 투자·fixture 범위 검사. 제품 빌드/전체 회귀 미실행.
+- 실제 25569/oscar_p4_playtest만: 생성/선택·1/2/3인 READY/ACTIVE·3분 내 재접속·자진 이탈·자연 사망/5초 후 클릭 부활·2인 철문수장 최대치 확인. controls/solo/duo 전체 FAIL, 부분 PASS와 미실행은 상세 보고서에 분리.
+- A 실제 이야기100XP 후 마을 보행 차단. B/C만 승인 fallback+양손 보조칸 fixture 교정, A 불변 비교. 전체 백업 선행·원본 SQL 보존.
+- 완주/화로/보상 우편/수련/투표 성공 미검증. 자기 서버 exit0·봇 종료, 25569 리스너0 확인. 다른 에이전트 잠금 미수정.
+
+## mdf-bot 5194c59 재시험 (2026-10-20, Oscar)
+- 5194c59 JAR 빌드 PASS(-x test), SHA d311e0bfafd9038d1431556b4a03c03c93e225d2d3d9026e3744ae29500e8fc9. 전체 회귀는 god 통보 Toby/Pam PASS 기준이며 Oscar 재실행 없음.
+- Node15/Python4 PASS, scenario 문법 PASS. 솔로 휴면 회귀 PASS: 자연 사망→클릭 부활→후속 무리→철문수장. HP10800/자세650, 붕괴80틱·면역300틱 전환 관찰.
+- 실제 완주는 실패. 2인/3인에서 부활 수가 남아도 전원 쓰러짐 후 실패를 관찰. 투표 성공/화로/완주 우편/수련 미검증. B/C 검·방패 SQL과 A/모든 profile·quest·profession 불변 비교 보존.
+- 최종 서버 exit0/클라이언트 exit1, 봇 경로 프로세스0·25569 리스너0 확인. 상세 tools/mdf-bot/PLAYTEST_RESULT.md 및 verification.json.
+
+
+## MDF-23 봇 검증 최종 (2026-10-20)
+- Node24/24, Python4/4 PASS. solo COMPLETED/우편2 claimed_at 확인; 3인 투표 OPEN/REMOVED PASS.
+- P1/P2 r2 원본 7 PASS/2 봇 기대값 FAIL 보존, 후속 guide-checks3 PASS. 상위 이야기/전직/귀환 등 미실행 경로를 PASS로 계산하지 않음.
