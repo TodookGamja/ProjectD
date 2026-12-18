@@ -481,7 +481,7 @@ async function combatLoop(names, origin) {
         break;
       }
       // Use only learned, equipped skills, at server-reported cooldown and stamina.
-      for (let slot = 1; slot <= 2; slot++) if (o.state.combat_state_response?.slots[slot - 1]?.skill && o.state.combat_state_response.slots[slot - 1].cooldown === 0 && o.state.combat_state_response.stamina > 30) await action(name, 'skill', slot);
+      for (let slot = 1; slot <= 5; slot++) if (o.state.combat_state_response?.slots[slot - 1]?.skill && o.state.combat_state_response.slots[slot - 1].cooldown === 0 && o.state.combat_state_response.stamina > 30) await action(name, 'skill', slot);
     }
     await sleep(1000);
   }

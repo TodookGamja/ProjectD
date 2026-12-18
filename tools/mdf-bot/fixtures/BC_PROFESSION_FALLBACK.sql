@@ -4,9 +4,9 @@
 BEGIN;
 SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='5s';
 CREATE TEMP TABLE target_bots(character_id uuid) ON COMMIT DROP;
-INSERT INTO target_bots VALUES ('496385aa-5998-4e96-af2d-6d817805a9ac'::uuid),('d3ea745b-fa3c-4618-841b-6f01ec67197f'::uuid);
+INSERT INTO target_bots VALUES ('886f7342-21f9-420f-8e0a-f0b0a381318a'::uuid),('e6378cf2-d8d8-4673-800c-a2389308e650'::uuid);
 DO $$ BEGIN
- IF current_database()<>'oscar_p4_playtest' THEN RAISE EXCEPTION 'Wrong database'; END IF;
+ IF current_database()<>'oscar_p7_qa' THEN RAISE EXCEPTION 'Wrong database'; END IF;
  IF (SELECT count(*) FROM target_bots b JOIN dalmaru.character_profiles p USING(character_id)
  WHERE p.level=15 AND p.strength=35 AND p.vitality=35 AND p.unspent_stat_points=0
  AND NOT EXISTS(SELECT 1 FROM dalmaru.character_professions j WHERE j.character_id=b.character_id))<>2
@@ -19,6 +19,10 @@ FROM target_bots b CROSS JOIN (VALUES
  ('profession.warrior.trial','COMPLETED',200),
  ('story.four_paths','REWARDED',300)) f(id,state,progress)
 ON CONFLICT DO NOTHING;
+-- A two-handed main weapon requires an empty equipped offhand.
+UPDATE dalmaru.character_equipment e SET location='INVENTORY',slot_id=NULL
+FROM target_bots b WHERE e.character_id=b.character_id AND e.location='EQUIPPED'
+ AND e.slot_id=1 AND e.item_id='starter.slot.1';
 UPDATE dalmaru.character_equipment e SET item_id=g.item,required_level=g.level,profession=g.profession
 FROM target_bots b CROSS JOIN (VALUES (0,'pilot.weapon.two_handed_sword.15',15,'WARRIOR'),(2,'pilot.armor.heavy.head.15',15,''),(3,'pilot.armor.heavy.body.15',15,''),(4,'pilot.armor.heavy.arms.15',15,''),(5,'pilot.armor.heavy.feet.15',15,''),(6,'pilot.accessory.neck.15',15,''),(7,'pilot.accessory.ring.15',15,''),(8,'pilot.accessory.charm.15',15,'')) g(slot,item,level,profession)
 WHERE e.character_id=b.character_id AND e.location='EQUIPPED' AND e.slot_id=g.slot

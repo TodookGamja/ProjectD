@@ -227,8 +227,15 @@ class DalmaruBot extends EventEmitter {
       const receipt = await this.operation(operation, body);
       assert(committed(receipt), `${operation}: ${receipt.result}`);
     }
+    // Best effort: extra skills only when points allow; the two core skills above stay mandatory.
+    const bonus = [];
+    for (const skillId of ['skill.warrior.body_training', 'skill.warrior.martial_mastery', 'skill.warrior.advance', 'skill.warrior.battle_cry']) {
+      if (ranks.ranks.some(r => r.skill === skillId && r.rank >= 1)) { bonus.push(skillId); continue; }
+      try { const receipt = await this.operation('learn_skill', { skillId }); if (committed(receipt)) bonus.push(skillId); } catch { /* not enough points */ }
+    }
+    const actives = ['skill.warrior.advance', 'skill.warrior.battle_cry'].filter(id => bonus.includes(id));
     const loadout = await this.request('loadout_request', [], 'loadout_response');
-    const result = await this.operation('update_loadout', { revision: Number(loadout.revision), slots: ['skill.warrior.sweep', 'skill.warrior.rising_strike', '', '', ''] });
+    const result = await this.operation('update_loadout', { revision: Number(loadout.revision), slots: ['skill.warrior.sweep', 'skill.warrior.rising_strike', actives[0] ?? '', actives[1] ?? '', ''] });
     assert(committed(result), result.result);
     return this.request('loadout_request', [], 'loadout_response');
   }
