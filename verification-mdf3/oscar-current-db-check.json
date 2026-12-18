@@ -18,10 +18,6 @@
     "-c",
     "select 1"
   ],
-  "environment": {
-    "PGPASSWORD": "postgres",
-    "DALMARU_DB_PASSWORD": "postgres"
-  },
   "exitCode": 0,
   "stdout": "1\r\n",
   "stderr": "",
