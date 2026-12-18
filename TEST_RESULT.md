@@ -1,5 +1,7 @@
 # 검증 결과
 
+- 2026-12-18 p7 QA 환경(.worktrees/p7-qa, 포트 25581, DB oscar_p7_qa, V051) 구축·봇 프로토콜 35 정합. 봇 단위 시험 node 25·python 5 PASS. `focus-solo`(레벨15 전사 1인): 접속·입장·READY/ACTIVE·자연 사망·보스 HP/자세 배율 PASS, 철문수장 HP 9300→약5437까지 진행 후 부활 소진·4회 사망으로 공략 FAIL(봇 시나리오 FAIL, 서버 오류·예외 없음). 이전 기록(남은 9153~9714)과 같은 지점에서 정지, 완주 미달성. 원인(봇 회피 한계 vs 보스 난이도) 미판정. 증거: tools/mdf-bot/evidence/p7-qa-20261218. 운영 DB·main·push 없음.
+
 - 2026-12-18 OPS-002 `V051__recovery_points`(백업·복구 버전·시점 추가 전용 기록) + `verifyRecoveryPoint`: 단독 PASS. 전체 회귀 `oscar_p3_fixture` exit 0, 새 시험 포함 PASS·FAIL 0, 잠금 반환. 운영 DB·main·push 없음. 운영 DB 적용은 미수행.
 
 - 2026-12-18 p7 병합 후 회귀(`oscar/mdf-p7-integration`, toby/mdf17·grok/mdf-p3-duo 병합, 기준 00ad44f): `tools/p1_regression.ps1` fixture DB `oscar_p3_fixture`, exit 0, PASS 103·FAIL 0, 잠금 반환. 운영 DB·main·push 없음.

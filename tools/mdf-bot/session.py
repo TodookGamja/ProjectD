@@ -21,6 +21,7 @@ DATABASE = os.environ.get("MDF_BOT_DATABASE", "oscar_p4_playtest")
 assert (PORT, DATABASE, SERVER.parent.name) in (
     (25569, "oscar_p4_playtest", "p4-playtest"),
     (25571, "oscar_p4_playtest_b", "p4-playtest-b"),
+    (25581, "oscar_p7_qa", "p7-qa"),
 ), "Only approved P4 test instances"
 
 
@@ -34,13 +35,13 @@ def write_json(path, value):
 
 def preflight():
     assert (ROOT / "server-project").is_dir()
-    assert SERVER.is_dir() and SERVER.parent.name in ("p4-playtest", "p4-playtest-b")
+    assert SERVER.is_dir() and SERVER.parent.name in ("p4-playtest", "p4-playtest-b", "p7-qa")
     properties = {}
     for line in (SERVER / "server.properties").read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.startswith("#"):
             key, value = line.split("=", 1)
             properties[key.strip()] = value.strip()
-    assert properties.get("server-port") == "25569", "Unexpected server port"
+    assert properties.get("server-port") == str(PORT), "Unexpected server port"
     assert properties.get("online-mode") == "false", "Unexpected authentication mode; do not change it"
     with socket.socket() as sock:
         assert sock.connect_ex(("127.0.0.1", PORT)) != 0, "P4 port already in use; refusing to adopt or stop another process"

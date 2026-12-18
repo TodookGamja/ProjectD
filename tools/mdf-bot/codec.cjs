@@ -1,7 +1,7 @@
 // DalmaruPayloads at a5aa5ff. Composite UUIDs are two signed VarLongs;
 // readUUID/writeUUID in operation/loadout codecs instead use 16 fixed bytes.
 const assert = require('node:assert/strict');
-const PROTOCOL = 34;
+const PROTOCOL = 35;
 const join = (...parts) => Buffer.concat(parts);
 function integer(value, bits) {
   value = BigInt.asUintN(bits, BigInt(value));
@@ -48,7 +48,7 @@ class Reader {
 }
 function fixedLong(n) { const b = Buffer.alloc(8); b.writeBigInt64BE(n); return b; }
 function profile(r) {
-  return { level: r.vi(), experience: r.vl(), points: r.vi(), strength: r.vi(), dexterity: r.vi(), arcana: r.vi(), vitality: r.vi(), spirit: r.vi(), freeReset: r.bool(), skillPoints: r.vi(), profession: r.str() };
+  return { level: r.vi(), experience: r.vl(), points: r.vi(), strength: r.vi(), dexterity: r.vi(), arcana: r.vi(), vitality: r.vi(), spirit: r.vi(), freeReset: r.bool(), skillPoints: r.vi(), profession: r.str(), branch: r.str(32), advance30: r.bool(), advance50: r.bool(), advance60: r.bool(), rogueReset: r.bool(), revision: r.vl() };
 }
 const decoders = {
   story_state_response: r => ({ requestId: r.vl(), characterId: r.uuid(), state: JSON.parse(r.str(16384)) }),
@@ -61,14 +61,14 @@ const decoders = {
   request_context: r => ({ generation: r.vl(), characterId: r.uuid(true) }),
   operation_receipt: r => ({ requestId: r.vl(), operationId: r.uuid(true), eventId: r.uuid(true), state: r.str(32), result: r.str(8192), replayed: r.bool() }),
   waypoint_response: r => ({ requestId: r.vl(), characterId: r.uuid(), status: r.str(), waypoints: r.list(r => r.str(128)) }),
-  run_response: r => ({ requestId: r.vl(), accepted: r.bool(), runId: r.uuid(), partySize: r.vi(), scalingTier: r.vi(), state: r.str(), status: r.str() }),
+  run_response: r => ({ requestId: r.vl(), accepted: r.bool(), runId: r.uuid(), partySize: r.vi(), scalingTier: r.vi(), state: r.str(), status: r.str(), difficulty: r.str() }),
   run_revive_state: r => ({ dead: r.bool(), remaining: r.vi(), clickTicks: r.vi(), autoTicks: r.vi(), failed: r.bool() }),
   p4_state: r => ({ requestId: r.vl(), status: r.str(16), rosterRevision: r.vi(), stageRevision: r.vi(), reason: r.str(256) }),
   p4_brazier_hud: r => ({ revision: r.vl(), lit: r.vi(), total: r.vi(), remaining: r.vi(), result: r.str(32), neglect: r.str(16), neglectTicks: r.vi(), bosses: r.str(256) }),
   loadout_response: r => ({ requestId: r.vl(), characterId: r.uuid(true), revision: r.vl(), slots: Array.from({ length: 5 }, () => r.str(128)), editable: r.bool(), status: r.str(512) }),
   skill_learn_response: r => ({ requestId: r.vl(), accepted: r.bool(), status: r.str(), profile: profile(r) }),
   skill_ranks_response: r => ({ requestId: r.vl(), ranks: r.list(r => ({ skill: r.str(), rank: r.vi() })) }),
-  combat_state_response: r => ({ stamina: r.vi(), maxStamina: r.vi(), inCombat: r.bool(), combatMode: r.bool(), remainingTicks: r.vi(), slots: Array.from({ length: 5 }, () => ({ cooldown: r.vi(), skill: r.str(128) })), dodgeCharges: r.vi(), guard: r.vi() })
+  combat_state_response: r => ({ stamina: r.vi(), maxStamina: r.vi(), inCombat: r.bool(), combatMode: r.bool(), remainingTicks: r.vi(), slots: Array.from({ length: 5 }, () => ({ cooldown: r.vi(), skill: r.str(128) })), dodgeCharges: r.vi(), guard: r.vi(), resourceKind: r.str(32), resourceCurrent: r.vi(), resourceMaximum: r.vi() })
 };
 function decode(channel, bytes) {
   const decoder = decoders[channel];

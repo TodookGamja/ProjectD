@@ -5,7 +5,7 @@ const c = require('./codec.cjs');
 const dependencies = require('./dependencies.cjs');
 const { Hazards, contains } = require('./hazards.cjs');
 const PORT = Number(process.env.MDF_BOT_PORT || 25569);
-assert([25569, 25571].includes(PORT), 'Approved isolated test ports only');
+assert([25569, 25571, 25581].includes(PORT), 'Approved isolated test ports only');
 const BOT_NAMES = ['P4BotA_1020', 'P4BotB_1020', 'P4BotC_1020'];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const committed = receipt => ['pending_recovery', 'completed'].includes(receipt.state) && receipt.eventId !== '00000000-0000-0000-0000-000000000000';

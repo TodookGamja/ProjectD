@@ -82,7 +82,7 @@ async function main() {
   const enrollment = {};
   for (const name of BOT_NAMES) {
     const connected = await action(name, 'connect');
-    check(`${name} Hello34`, connected.state.welcome.protocol === 34, connected.state.welcome);
+    check(`${name} Hello35`, connected.state.welcome.protocol === 35, connected.state.welcome);
     if (mode === 'enroll') {
       enrollment[name] = await action(name, 'enroll');
       fs.writeFileSync(path.join(evidence, 'enrollment.partial.json'), JSON.stringify(enrollment, null, 2));
@@ -250,7 +250,7 @@ async function guide() {
 async function solo(names) {
   for (const name of names) {
     const connected = await action(name, 'connect');
-    check(`${name} Hello34`, connected.state.welcome.protocol === 34, connected.state.welcome);
+    check(`${name} Hello35`, connected.state.welcome.protocol === 35, connected.state.welcome);
     await action(name, 'town');
     const list = await action(name, 'list'); const character = list.characters.find(c => c.name === name);
     assert(character); assert((await action(name, 'select', character.id)).accepted);

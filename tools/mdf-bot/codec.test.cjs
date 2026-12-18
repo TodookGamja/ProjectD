@@ -28,11 +28,11 @@ test('P4 character list consumes pendingDeletion for every character', () => {
   assert.equal(data.characters[1].name, '둘째'); assert.equal(data.characters[1].pendingDeletion, false);
 });
 test('Hello and HUD match P4 contract', () => {
-  assert.deepEqual(c.decode('welcome', Buffer.from('22', 'hex')), { protocol: 34 });
+  assert.deepEqual(c.decode('welcome', Buffer.from('23', 'hex')), { protocol: 35 });
   const hud = c.decode('p4_brazier_hud', c.join(c.vl(5), c.vi(1), c.vi(3), c.vi(80), c.str('STARTED'), c.str('WARNING'), c.vi(200), c.str('보스')));
   assert.equal(hud.remaining, 80); assert.equal(hud.bosses, '보스');
   const source = fs.readFileSync(path.join(__dirname, '../../server-project/src/main/java/kr/dalmaru/network/DalmaruNetworking.java'), 'utf8');
-  assert.match(source, /PROTOCOL_VERSION = 34/);
+  assert.match(source, /PROTOCOL_VERSION = 35/);
 });
 test('bad/truncated/overlong network input is rejected', () => {
   assert.throws(() => new c.Reader(Buffer.from([0x80])).vl(), /Truncated/);
@@ -133,4 +133,15 @@ test('combat crosses the open gate centre when a mob goal occupies iron bars', a
   assert(!bot.state.error);
   assert.equal(goals[0].constructor.name, 'GoalBlock');
   assert.equal(goals[0].x, 0); assert.equal(goals[0].z, 47);
+});
+test('protocol 35 profile, combat resource and run difficulty fields decode', () => {
+  const id = '00000000-0000-4000-8000-000000000001';
+  const profile = c.join(c.vi(15), c.vl(10), c.vi(2), c.vi(1), c.vi(2), c.vi(3), c.vi(4), c.vi(5), c.bool(true), c.vi(6), c.str('WARRIOR'), c.str('GUARD'), c.bool(true), c.bool(false), c.bool(false), c.bool(true), c.vl(9));
+  const p = c.decode('character_profile_response', c.join(c.uuidVar(id), profile)).profile;
+  assert.equal(p.branch, 'GUARD'); assert.equal(p.advance30, true); assert.equal(p.rogueReset, true); assert.equal(p.revision, 9n);
+  const slots = Array.from({ length: 5 }, (_, i) => c.join(c.vi(i), c.str('s' + i)));
+  const combat = c.decode('combat_state_response', c.join(c.vi(10), c.vi(20), c.bool(true), c.bool(false), c.vi(5), ...slots, c.vi(2), c.vi(3), c.str('FORCE'), c.vi(7), c.vi(8)));
+  assert.equal(combat.resourceKind, 'FORCE'); assert.equal(combat.resourceCurrent, 7); assert.equal(combat.resourceMaximum, 8);
+  const run = c.decode('run_response', c.join(c.vl(1), c.bool(true), c.uuidVar(id), c.vi(1), c.vi(1), c.str('READY'), c.str('OK'), c.str('TRAINING')));
+  assert.equal(run.difficulty, 'TRAINING');
 });

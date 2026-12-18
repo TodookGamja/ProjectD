@@ -811,3 +811,5 @@
 - 2026-12-18 OPS-002 구현: V051 recovery_points(추가 전용, restore는 출처 필수) + RecoveryPointCheck, 회귀 등록. 봇 잠금 수정(8144557) 반영. 운영 DB 미적용, 봇 실기 QA는 p4-playtest 환경 허락 대기.
 
 - 2026-12-18 OPS-003: docs/REQUIREMENT_EVIDENCE.md 추가(요구사항↔verify 과제↔실기 상태). 인용 과제명은 build.gradle과 대조 완료. PLT-002는 verifyProtocolVersion으로 이미 덮여 있어 추가 개발 없음. PLT-003은 전용 증거 없음. 시험 실행 없음(문서만).
+
+- 2026-12-18 p7 실기 QA 환경 구축(포트 25581/DB oscar_p7_qa) 및 봇 코덱·시나리오 프로토콜 35 정합. 솔로 완주 봇 시험은 철문수장 약42
