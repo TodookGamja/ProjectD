@@ -176,7 +176,7 @@ async function guide() {
   fs.writeFileSync(path.join(evidence, 'guide-before.json'), JSON.stringify(start, null, 2));
   check('P2 fresh character starter supply', start.character_wallet[0]?.copper === 20 &&
     start.character_materials.some(i => i.material_id === 'supply.recovery' && i.quantity === 4) &&
-    start.character_equipment.length === 1, start);
+    start.character_equipment.some(e => e.item_id === 'supply.training_gear') && start.character_equipment.some(e => e.item_id === 'pilot.weapon.starter_sword.1'), start);
   await action(name, 'disconnect'); await action(name, 'connect'); await action(name, 'select', character.id);
   const reconnect = audit();
   check('P2 starter supply not duplicated on reconnect',
