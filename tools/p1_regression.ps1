@@ -104,6 +104,8 @@ try {
     $expected += 'verifyP5FieldReviveReconnect'
     $tasks += 'verifyP5BrazierRejection'
     $expected += 'verifyP5BrazierRejection'
+    $tasks += 'verifyRecoveryPoint'
+    $expected += 'verifyRecoveryPoint'
     if ($tasks.Count -eq 0 -or $tasks.Count -ne $expected.Count) { Say 'FAIL task list does not match build.gradle'; exit 1 }
     $log = Join-Path $env:TEMP ("dalmaru-m14prep2-" + [guid]::NewGuid().ToString('N') + '.log')
     $err = Join-Path $env:TEMP ("dalmaru-m14prep2-" + [guid]::NewGuid().ToString('N') + '.err')

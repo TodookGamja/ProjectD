@@ -25,6 +25,7 @@ public final class FixtureMigrations {
         apply(48, "V048__account_homes.sql");
         apply(49, "V049__home_crops.sql");
         apply(50, "V050__production_and_market.sql");
+        apply(51, "V051__recovery_points.sql");
 	}
 
     // P5 Oscar: shared by both fixture migration entry points.

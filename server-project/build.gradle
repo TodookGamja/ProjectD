@@ -565,3 +565,8 @@ tasks.register('verifyP5RejectionReason', JavaExec) {
 tasks.register('verifyP5FieldReviveReconnect', JavaExec) {
     group = 'verification'; classpath = sourceSets.test.runtimeClasspath; mainClass = 'kr.dalmaru.P5FieldReviveReconnectCheck'
 }
+
+// OPS-002
+tasks.register('verifyRecoveryPoint', JavaExec) {
+    group = 'verification'; classpath = sourceSets.test.runtimeClasspath; mainClass = 'kr.dalmaru.RecoveryPointCheck'
+}

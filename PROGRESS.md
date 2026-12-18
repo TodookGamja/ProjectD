@@ -807,3 +807,5 @@
 
 ## MDF-21 봇 검증 계속
 - 봇 실행/병렬 준비에서 fixture 전체 회귀 락 사용 제거. 25569 플레이는 회귀와 독립 실행.
+
+- 2026-12-18 OPS-002 구현: V051 recovery_points(추가 전용, restore는 출처 필수) + RecoveryPointCheck, 회귀 등록. 봇 잠금 수정(8144557) 반영. 운영 DB 미적용, 봇 실기 QA는 p4-playtest 환경 허락 대기.
