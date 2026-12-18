@@ -814,3 +814,4 @@
 
 - 2026-12-18 p7 실기 QA 환경 구축(포트 25581/DB oscar_p7_qa) 및 봇 코덱·시나리오 프로토콜 35 정합. 솔로 완주 봇 시험은 철문수장 약42- 2026-12-18 p7 실기 QA 환경 구축(포트 25581/DB oscar_p7_qa), 봇 코덱·시나리오 프로토콜 35 정합. 솔로 완주 봇 시험은 철문수장 약 42% 진행 후 FAIL(원인 미판정). 상세 TEST_RESULT.md. 증거 폴더 evidence/는 gitignore.
 - 2026-12-18 QA 세계 시드 고정(6540421605321006900). p1p2 7/9 PASS, FAIL 2는 시나리오 선행조건·낡은 기대값. profession 봇은 전투 경험치·이동 속도로 중단. 서버 결함은 아직 발견되지 않음.
+- 2026-12-19 철문수장 균형 계산: 봇 효율의 약 1.6배면 완주 가능, 압도적 난이도 증거 없음(판정 보류). OPS-001은 verifySessionLifecycle·PremergeRuntime·RunReconnectWindow·P5FieldReviveReconnect 회귀 PASS로 코드 경로 확인, 프로세스 강제 종료·소켓 단절 실기는 미수행.
