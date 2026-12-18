@@ -802,3 +802,5 @@
 ## MDF-23 봇 잔여 검증 (2026-10-20)
 - 솔로 완주·두 우편 수령, 3인 철문수장 뒤 추방 OPEN/REMOVED PASS. 제품/fixture 변경 없음.
 - P1/P2 정상 API 검증 결과와 미검증 양성 경로는 tools/mdf-bot/P1P2_PLAYTEST_RESULT.md. 화면 항목만 총5분.
+
+- 2026-12-18 p7 병합(toby/mdf17, grok/mdf-p3-duo) 후 회귀 PASS. oscar/mdf-p5-s14는 p6-small에 동일 패치(9480909)가 있어 미병합. 미커밋.

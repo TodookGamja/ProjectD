@@ -1,5 +1,7 @@
 # 검증 결과
 
+- 2026-12-18 p7 병합 후 회귀(`oscar/mdf-p7-integration`, toby/mdf17·grok/mdf-p3-duo 병합, 기준 00ad44f): `tools/p1_regression.ps1` fixture DB `oscar_p3_fixture`, exit 0, PASS 103·FAIL 0, 잠금 반환. 운영 DB·main·push 없음.
+
 - 2026-12-18 p7 기준선 회귀(`oscar/mdf-p7-integration`, 기준 5152a04): `tools/p1_regression.ps1`을 `DALMARU_DB_NAME=oscar_p3_fixture`로 실행, exit 0. verify 과제와 `p1_integration_smoke.ps1` 모두 PASS, FAIL 0. 잠금 획득·반환. 운영 DB ProjectD·main·실제 게임 미사용.
 
 
