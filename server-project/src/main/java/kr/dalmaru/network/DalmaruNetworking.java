@@ -54,6 +54,8 @@ import org.slf4j.LoggerFactory;
 
 public final class DalmaruNetworking {
 	private static final Logger LOGGER = LoggerFactory.getLogger("dalmaru");
+	/** Opt-in QA diagnostic: set -Ddalmaru.damageLog=true to log who damages players and for how much. */
+	private static final boolean DAMAGE_LOG = Boolean.getBoolean("dalmaru.damageLog");
 	public static final int PROTOCOL_VERSION = 35;
 	public static boolean acceptsProtocol(int version) { return version == PROTOCOL_VERSION; }
 	private static final long HELLO_TIMEOUT_TICKS = 200;
@@ -706,6 +708,7 @@ public final class DalmaruNetworking {
 	public static float incomingDamage(LivingEntity target, DamageSource source, float amount) {
 		if(source.getEntity() instanceof ServerPlayer attacker && !RUN_RUNTIME.mayTarget(attacker,target))return 0;
         if(target instanceof ServerPlayer victim && !RUN_RUNTIME.mayReceive(victim,source.getEntity()))return 0;
+        if (CombatRuntime.explicitRpgDamage(target) && target instanceof ServerPlayer logged && DAMAGE_LOG) LOGGER.info("damage-log victim={} source={} cause={} rpg={}", logged.getGameProfile().name(), source.getEntity()==null?"none":source.getEntity().getName().getString(), source.getMsgId(), CombatUnits.toRpg(amount));
         if (CombatRuntime.explicitRpgDamage(target)) return target instanceof ServerPlayer victim?CombatUnits.toEngine(COMBAT.protect(victim,source,CombatUnits.toRpg(amount),currentTick,hostileCombatEntity(victim,source.getEntity()))):RUN_RUNTIME.scaleBossDamage(target.getUUID(), amount);
 		if (!Float.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Invalid incoming damage.");
 		if (amount == 0) return 0;
