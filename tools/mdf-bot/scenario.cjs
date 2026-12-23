@@ -7,7 +7,7 @@ const dependencies = require('./dependencies.cjs');
 const { BOT_NAMES, sleep } = require('./bot.cjs');
 const { Client } = dependencies('@modelcontextprotocol/sdk/client/index.js');
 const { StdioClientTransport } = dependencies('@modelcontextprotocol/sdk/client/stdio.js');
-const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession', 'focus-solo', 'focus-votes', 'resume-solo', 'reconnect-solo', 'drop-solo', 'p1p2', 'guide-checks'].includes(mode));
+const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession', 'focus-solo', 'focus-votes', 'resume-solo', 'reconnect-solo', 'drop-solo', 'drop-duo', 'p1p2', 'guide-checks'].includes(mode));
 const evidence = process.env.MDF_BOT_EVIDENCE || path.join(__dirname, 'evidence'); fs.mkdirSync(evidence, { recursive: true });
 const results = { started: new Date().toISOString(), mode, checks: [] };
 const client = new Client({ name: 'oscar-p4-playtest', version: '0.1.0' });
@@ -73,6 +73,7 @@ async function main() {
     check('Normal reconnect to same live solo run', true, { runId: saved.runId, position: current.position });
     await combatLoop([name], saved.origin); return;
   }
+  if (mode === 'drop-duo') { await solo(BOT_NAMES.slice(1), duoDropProbe); return; }
   if (mode === 'drop-solo') { await solo([BOT_NAMES[1]], dropProbe); return; }
   if (mode === 'reconnect-solo') { await solo([BOT_NAMES[1]], reconnectProbe); return; }
   if (mode === 'focus-solo' || mode === 'focus-votes') {
@@ -289,6 +290,21 @@ async function dropProbe(name, state) {
     return;
   }
   if (rev?.dead && rev.clickTicks === 0) { await action(name, 'revive'); await sleep(2500); const alive = await observe(name); check('Dead drop: revive works after rejoin', !alive.state.run_revive_state?.dead, alive.state.run_revive_state); }
+}
+async function duoDropProbe(host, state) {
+  const [b, c] = BOT_NAMES.slice(1), origin = state.position;
+  const cId = (await observe(c)).state.request_context.characterId;
+  for (const n of [b, c]) await action(n, 'fight', false, origin);
+  await sleep(15000);
+  const beforeB = await observe(b);
+  await action(c, 'dropSocket'); const cutAt = Date.now(); await sleep(14000);
+  const midB = await observe(b);
+  check('Duo: remaining member stays connected and run not failed while partner is away', midB.connected && !midB.events.some(e => e.type === 'chat' && /공략에 실패/.test(e.data.message)) && !midB.state.run_revive_state?.failed, { chat: midB.events.filter(e => e.type === 'chat').map(e => e.data.message).slice(-3), revive: midB.state.run_revive_state });
+  const back = await rejoin(c, cId);
+  check('Duo: dropped member rejoins same run area', Math.hypot(back.position.x - origin.x, back.position.z - origin.z) < 128, { away: Date.now() - cutAt, position: back.position, revive: back.state.run_revive_state });
+  await action(c, 'fight', false, origin); await sleep(20000);
+  const bAfter = await observe(b), cAfter = await observe(c);
+  check('Duo: both members still in run and connected 20s after rejoin', bAfter.connected && cAfter.connected && Math.hypot(cAfter.position.x - origin.x, cAfter.position.z - origin.z) < 128, { b: bAfter.position, c: cAfter.position, beforeB: beforeB.position });
 }
 async function solo(names, probe) {
   for (const name of names) {

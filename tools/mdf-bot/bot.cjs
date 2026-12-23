@@ -318,6 +318,9 @@ class DalmaruBot extends EventEmitter {
     assert(this.bot?.entity && this.bot.health > 0, 'A live bot is required');
     const bot = this.bot;
     await bot.waitForChunksToLoad();
+    // The server returns a player left in a finished run to town asynchronously after join; give it time before judging position.
+    for (let i = 0; i < 40 && (Math.abs(bot.entity.position.x) > 256 || Math.abs(bot.entity.position.z) > 256); i++) await sleep(500);
+    await bot.waitForChunksToLoad();
     if (Math.abs(bot.entity.position.x) > 32 || Math.abs(bot.entity.position.z) > 32) {
       // The playtest server sends a short view distance. Walk to the town edge
       // before scanning blocks that the server has not sent to the client yet.
