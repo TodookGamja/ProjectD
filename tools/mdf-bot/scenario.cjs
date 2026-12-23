@@ -7,7 +7,7 @@ const dependencies = require('./dependencies.cjs');
 const { BOT_NAMES, sleep } = require('./bot.cjs');
 const { Client } = dependencies('@modelcontextprotocol/sdk/client/index.js');
 const { StdioClientTransport } = dependencies('@modelcontextprotocol/sdk/client/stdio.js');
-const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession', 'focus-solo', 'focus-votes', 'resume-solo', 'p1p2', 'guide-checks'].includes(mode));
+const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession', 'focus-solo', 'focus-votes', 'resume-solo', 'reconnect-solo', 'p1p2', 'guide-checks'].includes(mode));
 const evidence = process.env.MDF_BOT_EVIDENCE || path.join(__dirname, 'evidence'); fs.mkdirSync(evidence, { recursive: true });
 const results = { started: new Date().toISOString(), mode, checks: [] };
 const client = new Client({ name: 'oscar-p4-playtest', version: '0.1.0' });
@@ -73,6 +73,7 @@ async function main() {
     check('Normal reconnect to same live solo run', true, { runId: saved.runId, position: current.position });
     await combatLoop([name], saved.origin); return;
   }
+  if (mode === 'reconnect-solo') { await solo([BOT_NAMES[1]], reconnectProbe); return; }
   if (mode === 'focus-solo' || mode === 'focus-votes') {
     await solo(mode === 'focus-solo' ? [BOT_NAMES[1]] : BOT_NAMES);
     return;
@@ -247,7 +248,17 @@ async function guide() {
     check('P1 warrior skill rank five/cap/point conservation', true, result);
   });
 }
-async function solo(names) {
+async function reconnectProbe(name, state) {
+  const origin = state.position, characterId = (await observe(name)).state.request_context.characterId;
+  for (const [label, how] of [['clean quit', 'disconnect'], ['socket drop', 'dropSocket']]) {
+    const started = Date.now(); await action(name, how); await sleep(2000); await action(name, 'connect');
+    const selected = await action(name, 'select', characterId); assert(selected.accepted, selected.status);
+    const now = await observe(name);
+    check(`Reconnect (${label}) under 180s, back in same run area`, Date.now() - started < 180000 && Math.hypot(now.position.x - origin.x, now.position.z - origin.z) < 128, now.position);
+    check(`Reconnect (${label}) game mode`, now.gameMode === 'survival', { gameMode: now.gameMode });
+  }
+}
+async function solo(names, probe) {
   for (const name of names) {
     const connected = await action(name, 'connect');
     check(`${name} Hello35`, connected.state.welcome.protocol === 35, connected.state.welcome);
@@ -267,6 +278,7 @@ async function solo(names) {
   const entered = await until(name, 'run_response', r => r.state !== 'READY', before); assert(entered.accepted, entered.status);
   check(`${names.length}-player ACTIVE`, entered.accepted, entered);
   const state = await observe(name); results.instanceEntry = state; results.entryPartySize = names.length;
+  if (probe) { await probe(name, state); return; }
   await combatLoop(names, state.position);
 }
 async function votes(names, origin) {

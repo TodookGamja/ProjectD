@@ -10,7 +10,7 @@
 | PLT-003 | 전용 시험 없음, 영역별 시험에 분산 | 미수행 | 추적 가능한 단일 증거 부재 |
 | DAT-001 | `verifyContentCatalog`, `verifyRunContentSnapshot`, `verifyP4ContentContracts` | - | |
 | DAT-002 | `verifyRequestJournal`, `verifyRunJournal`, `verifyEnhancementReplay`, `verifySkillJournal` | - | |
-| OPS-001 | `verifyPremergeRuntime`, `verifySessionLifecycle`, `verifyRunExitRecovery`, `verifyClientReplyRecovery` | 사망·격리·재접속·소켓 단절 미수행 | 가장 위험한 실기 항목 |
+| OPS-001 | `verifyPremergeRuntime`, `verifySessionLifecycle`, `verifyRunExitRecovery`, `verifyClientReplyRecovery` | 재접속·소켓 절단 봇 PASS(12-23, 한계 있음), 사망·격리 미수행 | 가장 위험한 실기 항목 |
 | OPS-002 | `verifyRunContentSnapshot`(콘텐츠 고정), `verifyRecoveryPoint`(백업·복구 기록) | - | V051은 운영 DB 미적용 |
 | OPS-003 | 이 문서 | - | |
 | CHAR-001 | `verifyCharacterRepository`, `verifyCharacterSelection`, `verifyCharacterCreation` | 미수행 | |

@@ -312,7 +312,7 @@ def run(mode):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("phase", choices=["backup", "enroll", "fixture", "profession-fixture", "fix-offhand", "shield-fixture", "play", "solo", "duo", "controls", "votes", "profession", "mailbox", "focus-solo", "focus-votes", "p1p2", "guide-checks"])
+    parser.add_argument("phase", choices=["backup", "enroll", "fixture", "profession-fixture", "fix-offhand", "shield-fixture", "play", "solo", "duo", "controls", "votes", "profession", "mailbox", "focus-solo", "reconnect-solo", "focus-votes", "p1p2", "guide-checks"])
     args = parser.parse_args()
     EVIDENCE.mkdir(exist_ok=True)
     if args.phase != "mailbox":

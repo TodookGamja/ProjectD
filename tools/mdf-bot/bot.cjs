@@ -467,6 +467,12 @@ class DalmaruBot extends EventEmitter {
     }, 100);
     this.event('fight_started', initial);
   }
+  async dropSocket() {
+    const bot = this.bot; if (!bot) return;
+    this.stop(); const after = this.sequence;
+    bot._client.socket.destroy();
+    try { await this.wait('end', () => true, after, 3000); } catch { bot._client.end('P4 test timeout'); }
+  }
   async disconnect() {
     const bot = this.bot; if (!bot) return;
     this.stop(); const after = this.sequence;
