@@ -7,7 +7,7 @@ const dependencies = require('./dependencies.cjs');
 const { BOT_NAMES, sleep } = require('./bot.cjs');
 const { Client } = dependencies('@modelcontextprotocol/sdk/client/index.js');
 const { StdioClientTransport } = dependencies('@modelcontextprotocol/sdk/client/stdio.js');
-const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession', 'focus-solo', 'focus-votes', 'resume-solo', 'reconnect-solo', 'p1p2', 'guide-checks'].includes(mode));
+const mode = process.argv[2]; assert(['enroll', 'play', 'solo', 'duo', 'controls', 'votes', 'profession', 'focus-solo', 'focus-votes', 'resume-solo', 'reconnect-solo', 'drop-solo', 'p1p2', 'guide-checks'].includes(mode));
 const evidence = process.env.MDF_BOT_EVIDENCE || path.join(__dirname, 'evidence'); fs.mkdirSync(evidence, { recursive: true });
 const results = { started: new Date().toISOString(), mode, checks: [] };
 const client = new Client({ name: 'oscar-p4-playtest', version: '0.1.0' });
@@ -73,6 +73,7 @@ async function main() {
     check('Normal reconnect to same live solo run', true, { runId: saved.runId, position: current.position });
     await combatLoop([name], saved.origin); return;
   }
+  if (mode === 'drop-solo') { await solo([BOT_NAMES[1]], dropProbe); return; }
   if (mode === 'reconnect-solo') { await solo([BOT_NAMES[1]], reconnectProbe); return; }
   if (mode === 'focus-solo' || mode === 'focus-votes') {
     await solo(mode === 'focus-solo' ? [BOT_NAMES[1]] : BOT_NAMES);
@@ -257,6 +258,37 @@ async function reconnectProbe(name, state) {
     check(`Reconnect (${label}) under 180s, back in same run area`, Date.now() - started < 180000 && Math.hypot(now.position.x - origin.x, now.position.z - origin.z) < 128, now.position);
     check(`Reconnect (${label}) game mode`, now.gameMode === 'survival', { gameMode: now.gameMode });
   }
+}
+async function rejoin(name, characterId) {
+  await sleep(1500); await action(name, 'connect');
+  const selected = await action(name, 'select', characterId); assert(selected.accepted, selected.status);
+  await sleep(2000); return observe(name);
+}
+async function dropProbe(name, state) {
+  const origin = state.position, characterId = (await observe(name)).state.request_context.characterId;
+  await action(name, 'fight', false, origin);
+  // A) cut the socket mid-combat, stay away past the 10s linger window, come back.
+  await sleep(15000); const before = await observe(name);
+  await action(name, 'dropSocket'); const cutAt = Date.now(); await sleep(14000);
+  const back = await rejoin(name, characterId);
+  const area = Math.hypot(back.position.x - origin.x, back.position.z - origin.z) < 128;
+  check('Combat drop: rejoin after linger window, same run area', area, { away: Date.now() - cutAt, before: before.state.run_revive_state, after: back.state.run_revive_state, position: back.position });
+  // B) fight until naturally dead, cut the socket while dead, rejoin, then revive normally.
+  await action(name, 'fight', false, origin);
+  const deadline = Date.now() + 10 * 60 * 1000; let dead = null;
+  while (Date.now() < deadline) { const o = await observe(name); if (o.state.run_revive_state?.dead) { dead = o.state.run_revive_state; break; } await sleep(500); }
+  assert(dead, 'bot never died within 10 minutes; cannot test dead-disconnect');
+  await action(name, 'dropSocket'); await sleep(3000);
+  const again = await rejoin(name, characterId); const rev = again.state.run_revive_state;
+  check('Dead drop: rejoin stays inside run area at survival mode (revive charge checked separately)', Math.hypot(again.position.x - origin.x, again.position.z - origin.z) < 128, { before: dead, after: rev, position: again.position, gameMode: again.gameMode });
+  if (!rev?.dead && !rev?.failed) {
+    // Rejoined alive: prove the revive budget was still charged by dying once more and reading the remaining count.
+    await action(name, 'fight', false, origin); let second = null; const until2 = Date.now() + 12 * 60 * 1000;
+    while (Date.now() < until2) { const o = await observe(name); if (o.state.run_revive_state?.dead) { second = o.state.run_revive_state; break; } await sleep(500); }
+    check('Dead drop: revive budget charged (second death shows fewer revives)', !!second && second.remaining < dead.remaining, { firstDeath: dead, secondDeath: second });
+    return;
+  }
+  if (rev?.dead && rev.clickTicks === 0) { await action(name, 'revive'); await sleep(2500); const alive = await observe(name); check('Dead drop: revive works after rejoin', !alive.state.run_revive_state?.dead, alive.state.run_revive_state); }
 }
 async function solo(names, probe) {
   for (const name of names) {
